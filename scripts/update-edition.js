@@ -37,7 +37,7 @@ function parseRssEntries(xmlText, limit = 12) {
     const l = b.match(/<link[\s\S]*?>([\s\S]*?)<\/link>/i);
 
     const title = cleanText(t?.[1] || "");
-    const desc = cleanText(d?.[1] || "").slice(0, 180);
+    const desc = cleanText(d?.[1] || "").slice(0, 200);
     const pubDate = cleanText(p?.[1] || "");
     const link = cleanText(l?.[1] || "");
     if (title) items.push({ title, desc, pubDate, link });
@@ -45,7 +45,7 @@ function parseRssEntries(xmlText, limit = 12) {
   return items;
 }
 
-async function fetchSafe(label, url, timeoutMs = 9000) {
+async function fetchSafe(label, url, timeoutMs = 10000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -70,13 +70,13 @@ async function fetchSafe(label, url, timeoutMs = 9000) {
   }
 }
 
-async function getRss(label, urls, limit = 6) {
+async function getRss(label, urls, limit = 8) {
   for (const u of urls) {
     const raw = await fetchSafe(label, u);
     if (raw) {
       const list = parseRssEntries(raw, limit);
       if (list.length > 0) {
-        console.log("[" + label + "] " + list.length + " voci");
+        console.log("[" + label + "] " + list.length + " voci da " + u);
         return list
           .map(
             (it, idx) =>
@@ -95,15 +95,15 @@ async function getRss(label, urls, limit = 6) {
   return "Feed RSS non disponibile.";
 }
 
-function extractTvScheduleLines(html) {
+function extractFullTvSchedule(html) {
   const txt = cleanText(html);
   const timeMatches =
-    txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{8,150}/g) || [];
-  const uniq = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 45);
-  return uniq.length >= 4 ? uniq.join("\n") : txt.slice(0, 2000);
+    txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{6,180}/g) || [];
+  const uniq = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 80);
+  return uniq.length >= 6 ? uniq.join("\n") : txt.slice(0, 4200);
 }
 
-async function getSportTvFromOaSport() {
+async function getSportTvFull() {
   const feedUrls = [
     "https://www.oasport.it/feed/",
     "https://www.oasport.it/category/sport/feed/"
@@ -112,18 +112,18 @@ async function getSportTvFromOaSport() {
   for (const fUrl of feedUrls) {
     const xml = await fetchSafe("OA Sport RSS TV", fUrl);
     if (xml) {
-      const entries = parseRssEntries(xml, 20);
+      const entries = parseRssEntries(xml, 25);
       const tvEntry = entries.find((e) =>
         /sport-in-tv|in-tv-oggi|programmazione.*tv|tv.*oggi/i.test(
           e.link + " " + e.title
         )
       );
       if (tvEntry && tvEntry.link) {
-        console.log("[Sport TV] Trovata pagina giornaliera: " + tvEntry.link);
-        const pageHtml = await fetchSafe("OA Sport Pagina TV", tvEntry.link);
+        console.log("[Sport TV] Pagina giornaliera: " + tvEntry.link);
+        const pageHtml = await fetchSafe("OA Sport Pagina TV", tvEntry.link, 12000);
         if (pageHtml) {
-          const lines = extractTvScheduleLines(pageHtml);
-          if (lines.length > 80) {
+          const lines = extractFullTvSchedule(pageHtml);
+          if (lines.length > 120) {
             return "[Fonte: " + tvEntry.link + "]\n" + lines;
           }
         }
@@ -138,8 +138,8 @@ async function getSportTvFromOaSport() {
   for (const u of fallbackUrls) {
     const raw = await fetchSafe("Sport TV Fallback", u);
     if (raw) {
-      const out = extractTvScheduleLines(raw);
-      if (out.length > 80) {
+      const out = extractFullTvSchedule(raw);
+      if (out.length > 120) {
         console.log("[Sport TV] Fallback OK da " + u);
         return "[Fonte: " + u + "]\n" + out;
       }
@@ -227,10 +227,10 @@ async function collectSources() {
     generalNews,
     politicsNews,
     worldEconNews,
-    sportPrevDay,
-    sportTv,
-    milanLocal,
-    calabriaLocal,
+    sportResultsFeed,
+    sportTvFull,
+    southWestMilanFeed,
+    calabriaFeed,
     weather,
     singles
   ] = await Promise.all([
@@ -267,24 +267,24 @@ async function collectSources() {
         "https://www.oasport.it/category/sport/feed/",
         "https://www.ansa.it/sito/notizie/sport/sport_rss.xml"
       ],
-      12
+      18
     ),
-    getSportTvFromOaSport(),
+    getSportTvFull(),
     getRss(
-      "Giornale dei Navigli",
+      "Giornale dei Navigli / Sud-Ovest",
       [
         "https://giornaledeinavigli.it/feed/",
         "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml"
       ],
-      6
+      10
     ),
     getRss(
-      "Quotidiano Calabria",
+      "LaC News24 / Calabria",
       [
-        "https://www.quotidianodelsud.it/calabria/feed/",
+        "https://www.lacnews24.it/feed/",
         "https://www.ansa.it/calabria/notizie/calabria_rss.xml"
       ],
-      6
+      10
     ),
     getWeather(),
     getSingles()
@@ -294,10 +294,10 @@ async function collectSources() {
     "### Notizie Generaliste\n" + generalNews,
     "### Approfondimenti e Politica\n" + politicsNews,
     "### Corriere e Scenari\n" + worldEconNews,
-    "### Risultati Ultime 24 Ore\n" + sportPrevDay,
-    "### Programmazione TV Sportiva Giornaliera\n" + sportTv,
-    "### Eventi e Cronache Milano/Navigli\n" + milanLocal,
-    "### Eventi e Cronache Calabria\n" + calabriaLocal,
+    "### Risultati Giorno Precedente (Sport Vari)\n" + sportResultsFeed,
+    "### Programmazione TV Sportiva Completa\n" + sportTvFull,
+    "### Sud-Ovest Milanese (Giornale dei Navigli)\n" + southWestMilanFeed,
+    "### Calabria (LaC News24)\n" + calabriaFeed,
     "### Meteo Lombardia e Calabria\n" + weather,
     "### Classifiche Singoli\n" + singles
   ].join("\n\n");
@@ -353,7 +353,11 @@ function makePrompt(dateString, sourcesContext) {
     '  "crime": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "timeline": ["...","...","..."], "judicialStatus": "..." },',
     '  "economy": { "headline": "...", "deck": "...", "metrics": [{"label":"...","value":"...","delta":"..."}], "editorial": ["...","...","..."], "investmentThesis": "..." },',
     '  "sportResults": { "dateRef": "...", "disciplines": [{"name":"...","detail":"..."}] },',
+    '  "sportYesterdayResults": { "title": "Risultati del Giorno Prima - Sport Vari", "dateRef": "...", "matches": [{"sport":"...","matchOrEvent":"...","result":"..."}] },',
     '  "sportTv": { "sourceNote": "...", "events": [{"time":"...","sport":"...","event":"...","channel":"..."}] },',
+    '  "sportTvPage2": { "sourceNote": "...", "events": [{"time":"...","sport":"...","event":"...","channel":"..."}] },',
+    '  "southWestMilanNews": { "area": "Sud-Ovest Milanese / Navigli", "source": "Il Giornale dei Navigli", "headline": "...", "summary": "...", "articles": [{"title":"...","detail":"..."}] },',
+    '  "calabriaNews": { "area": "Calabria", "source": "LaC News24", "headline": "...", "summary": "...", "articles": [{"title":"...","detail":"..."}] },',
     '  "eventsMilan": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },',
     '  "eventsCalabria": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },',
     '  "almanac": { "saint": {"name":"...","description":"..."}, "weather": {"lombardy":"...","calabria":"..."}, "horoscope": [{"sign":"...","text":"..."}] },',
@@ -365,13 +369,14 @@ function makePrompt(dateString, sourcesContext) {
     'Sei il direttore di "Clark Today". Prepara l\'edizione aggiornata a: ' + dateString + ".",
     "Usa le fonti raccolte in fondo per ciascuna sezione:",
     "- Notizie ed editoriali: basati su ANSA, Fatto Quotidiano e Corriere (e alternative).",
-    '- Risultati ultime 24 ore ("sportResults"): riporta SOLO i risultati finali piu recenti e rilevanti delle ultime 24 ore emersi dalle fonti sportive, SENZA cronaca o commenti lunghi, includendo quanti piu risultati finali possibile per disciplina.',
-    '- Programmazione TV sportiva giornaliera ("sportTv"): estrai dalla pagina/estratto TV odierno gli eventi in programma oggi con orario, disciplina/evento e canale/piattaforma; se un orario o canale non e riportato, scrivi "Da verificare" senza inventare.',
-    "- Eventi/cronache su Milano/Navigli e Calabria: basati sulle fonti locali e alternative, evitando date passate.",
+    '- Risultati del giorno prima su sport vari ("sportYesterdayResults"): elenca quanti piu risultati finali reali delle ultime 24 ore su vari sport (senza cronache o commenti lunghi), indicando disciplina, gara/evento e risultato finale.',
+    '- Programmazione TV sportiva completa ("sportTv" e "sportTvPage2"): estrai dalla pagina OA Sport odierna (o fallback) tutti gli eventi in programma oggi con orario, disciplina/evento e canale/piattaforma; se la programmazione e ampia, distribuisci la prima parte in "sportTv.events" e il resto in "sportTvPage2.events" (lasciando "sportTvPage2.events" vuoto [] solo se non ci sono altri eventi). Non inventare orari o canali assenti: usa "Da verificare" se mancano.',
+    '- Sud-Ovest Milanese ("southWestMilanNews"): basati su Il Giornale dei Navigli (e alternative locali) per le notizie del Sud-Ovest milanese.',
+    '- Calabria ("calabriaNews"): basati su LaC News24 (e alternative regionali) per le notizie piu importanti della Calabria.',
+    "- Eventi locali su Milano e Calabria: senza date passate.",
     '- Meteo ("almanac.weather"): basati sui dati meteo forniti per Lombardia e Calabria.',
-    '- Musica ("music"): mostra SOLO singoli (titolo singolo + artista), MAI album o compilation. In "currentTop10" metti 10 singoli attuali; nei decenni (10, 20 e 30 anni fa) metti singoli iconici di quegli anni.',
+    '- Musica ("music"): mostra SOLO singoli (titolo singolo + artista), MAI album o compilation.',
     "",
-    "Non inventare orari TV o punteggi non presenti nelle fonti.",
     "Restituisci SOLO JSON valido (senza ```json) con questa struttura:",
     "",
     schema,
@@ -431,3 +436,4 @@ run().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+    
