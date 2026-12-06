@@ -128,6 +128,7 @@ function extractFullTvSchedule(html) {
 
 async function getSportTvFull() {
   const directPages = [
+    { label: "Simone Salvador TV Oggi", url: "https://simonesalvador.it/sport-in-tv-oggi" },
     { label: "OA Sport Tag TV", url: "https://www.oasport.it/tag/sport-in-tv-oggi/" },
     { label: "GuidaTV Sport Oggi", url: "https://guidatv.quotidiano.net/sport/oggi/" },
     { label: "Virgilio Sport", url: "https://www.virgilio.it/sport/" },
