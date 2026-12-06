@@ -10,8 +10,7 @@ async function callGeminiWithRetry(modelName, prompt, apiKey, maxRetries = 3) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        tools: [{ google_search: {} }]
+        contents: [{ parts: [{ text: prompt }] }]
       })
     });
 
@@ -51,7 +50,13 @@ async function run() {
   });
   const dateString = nowIt.charAt(0).toUpperCase() + nowIt.slice(1);
 
-  const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Usa Google Search per recuperare notizie, risultati sportivi del giorno prima, programmi TV sportivi di oggi (Simonesalvador.it), eventi in programma oggi o nei prossimi giorni a Milano/hinterland e in Calabria (escludendo rigorosamente eventi già passati o conclusi prima della data odierna), meteo su Lombardia e Calabria, santo del giorno, oroscopo e classifiche musicali FIMI (piu top 10 di 10, 20 e 30 anni fa) reali e aggiornati alla data: ${dateString}.
+  const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Prepara un'edizione giornaliera completa, coerente e aggiornata alla data odierna: ${dateString}.
+Regole obbligatorie sugli eventi ("eventsMilan" ed "eventsCalabria"):
+- Proponi ESCLUSIVAMENTE eventi, iniziative, mercatini, mostre, concerti, rassegne o appuntamenti collocati nella data odierna (${dateString}) o nei giorni immediatamente successivi (es. ponte dell'Immacolata e festività di dicembre).
+- NON citare MAI eventi già conclusi, vecchi o con date passate rispetto a ${dateString}.
+- Se un evento ha un periodo o una data specifica, indica chiaramente la data o il periodo corrente/imminente senza inventare orari certi non verificabili.
+
+Includi notizie, risultati sportivi del giorno precedente, programmi TV sportivi di oggi, eventi a Milano/hinterland e in Calabria, meteo su Lombardia e Calabria, santo del giorno, oroscopo e classifiche musicali.
 Restituisci SOLO un oggetto JSON valido (senza markdown \`\`\`json) con questa esatta struttura:
 {
   "dateString": "${dateString}",
