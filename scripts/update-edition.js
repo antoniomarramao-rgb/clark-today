@@ -423,20 +423,26 @@ async function run() {
   const parsed = JSON.parse(match[0]);
   let html = fs.readFileSync("index.html", "utf8");
 
-  const startMarker = "const DEFAULT_EDITION = ";
-  const endMarker = "const PAGE_NAMES = ";
-  const startIdx = html.indexOf(startMarker);
-  const pageNamesIdx = html.indexOf(endMarker);
-
-  if (startIdx === -1 || pageNamesIdx === -1 || pageNamesIdx <= startIdx) {
-    throw new Error("Marcatori DEFAULT_EDITION o PAGE_NAMES non trovati in index.html");
+  const startMatch = html.match(/(?:const|let|var)\s+DEFAULT_EDITION\s*=\s*/);
+  if (!startMatch) {
+    throw new Error("Marcatore DEFAULT_EDITION non trovato in index.html");
   }
 
-  const jsonStart = startIdx + startMarker.length;
-  const beforeJson = html.slice(0, jsonStart);
-  const afterJson = html.slice(pageNamesIdx);
+  const jsonStart = startMatch.index + startMatch[0].length;
+  const endMatch = html.slice(jsonStart).match(/\n\s*(?:const|let|var)\s+PAGE_NAMES\b/);
+  if (!endMatch) {
+    throw new Error("Marcatore PAGE_NAMES non trovato dopo DEFAULT_EDITION in index.html");
+  }
 
-  html = beforeJson + JSON.stringify(parsed, null, 2) + ";\n\n    " + afterJson;
+  const jsonEnd = jsonStart + endMatch.index;
+  const afterStart = html.slice(jsonEnd);
+
+  html =
+    html.slice(0, jsonStart) +
+    JSON.stringify(parsed, null, 2) +
+    ";" +
+    afterStart;
+
   fs.writeFileSync("index.html", html, "utf8");
   console.log("index.html aggiornato con successo.");
 }
@@ -445,4 +451,3 @@ run().catch((err) => {
   console.error(err);
   process.exit(1);
 });
-        
