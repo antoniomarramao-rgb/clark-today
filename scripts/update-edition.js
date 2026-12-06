@@ -39,8 +39,7 @@ Restituisci SOLO un oggetto JSON valido (senza markdown \`\`\`json) con questa e
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        tools: [{ google_search: {} }]
+        contents: [{ parts: [{ text: prompt }] }]
       })
     }
   );
