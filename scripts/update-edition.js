@@ -19,7 +19,7 @@ function cleanText(s = "") {
     .trim();
 }
 
-function parseRssItems(xmlText, limit = 6) {
+function parseRssEntries(xmlText, limit = 12) {
   const items = [];
   const blocks =
     xmlText.match(/<item[\s\S]*?<\/item>/gi) ||
@@ -34,11 +34,13 @@ function parseRssItems(xmlText, limit = 6) {
     const p =
       b.match(/<pubDate[\s\S]*?>([\s\S]*?)<\/pubDate>/i) ||
       b.match(/<updated[\s\S]*?>([\s\S]*?)<\/updated>/i);
+    const l = b.match(/<link[\s\S]*?>([\s\S]*?)<\/link>/i);
 
     const title = cleanText(t?.[1] || "");
     const desc = cleanText(d?.[1] || "").slice(0, 180);
     const pubDate = cleanText(p?.[1] || "");
-    if (title) items.push({ title, desc, pubDate });
+    const link = cleanText(l?.[1] || "");
+    if (title) items.push({ title, desc, pubDate, link });
   }
   return items;
 }
@@ -72,7 +74,7 @@ async function getRss(label, urls, limit = 6) {
   for (const u of urls) {
     const raw = await fetchSafe(label, u);
     if (raw) {
-      const list = parseRssItems(raw, limit);
+      const list = parseRssEntries(raw, limit);
       if (list.length > 0) {
         console.log("[" + label + "] " + list.length + " voci");
         return list
@@ -93,29 +95,57 @@ async function getRss(label, urls, limit = 6) {
   return "Feed RSS non disponibile.";
 }
 
-function getSportTvLines(html) {
+function extractTvScheduleLines(html) {
   const txt = cleanText(html);
-  const m =
-    txt.match(/(?:^|\s)([01]?\d|2[0-3]):[0-5]\d\b[^0-9]{10,140}/g) || [];
-  const uniq = [...new Set(m.map((x) => x.trim()))].slice(0, 35);
-  return uniq.length >= 5 ? uniq.join("\n") : txt.slice(0, 1800);
+  const timeMatches =
+    txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{8,150}/g) || [];
+  const uniq = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 45);
+  return uniq.length >= 4 ? uniq.join("\n") : txt.slice(0, 2000);
 }
 
-async function getSportTv() {
-  const urls = [
+async function getSportTvFromOaSport() {
+  const feedUrls = [
+    "https://www.oasport.it/feed/",
+    "https://www.oasport.it/category/sport/feed/"
+  ];
+
+  for (const fUrl of feedUrls) {
+    const xml = await fetchSafe("OA Sport RSS TV", fUrl);
+    if (xml) {
+      const entries = parseRssEntries(xml, 20);
+      const tvEntry = entries.find((e) =>
+        /sport-in-tv|in-tv-oggi|programmazione.*tv|tv.*oggi/i.test(
+          e.link + " " + e.title
+        )
+      );
+      if (tvEntry && tvEntry.link) {
+        console.log("[Sport TV] Trovata pagina giornaliera: " + tvEntry.link);
+        const pageHtml = await fetchSafe("OA Sport Pagina TV", tvEntry.link);
+        if (pageHtml) {
+          const lines = extractTvScheduleLines(pageHtml);
+          if (lines.length > 80) {
+            return "[Fonte: " + tvEntry.link + "]\n" + lines;
+          }
+        }
+      }
+    }
+  }
+
+  const fallbackUrls = [
     "https://guidatv.quotidiano.net/sport/oggi/",
     "https://www.simonesalvador.it/"
   ];
-  for (const u of urls) {
-    const raw = await fetchSafe("Sport TV", u);
+  for (const u of fallbackUrls) {
+    const raw = await fetchSafe("Sport TV Fallback", u);
     if (raw) {
-      const out = getSportTvLines(raw);
-      if (out.length > 100) {
-        console.log("[Sport TV] OK da " + u);
+      const out = extractTvScheduleLines(raw);
+      if (out.length > 80) {
+        console.log("[Sport TV] Fallback OK da " + u);
         return "[Fonte: " + u + "]\n" + out;
       }
     }
   }
+
   return "Palinsesto TV sportivo non disponibile.";
 }
 
@@ -231,15 +261,15 @@ async function collectSources() {
       6
     ),
     getRss(
-      "OA Sport",
+      "OA Sport Risultati",
       [
         "https://www.oasport.it/feed/",
         "https://www.oasport.it/category/sport/feed/",
         "https://www.ansa.it/sito/notizie/sport/sport_rss.xml"
       ],
-      8
+      12
     ),
-    getSportTv(),
+    getSportTvFromOaSport(),
     getRss(
       "Giornale dei Navigli",
       [
@@ -264,8 +294,8 @@ async function collectSources() {
     "### Notizie Generaliste\n" + generalNews,
     "### Approfondimenti e Politica\n" + politicsNews,
     "### Corriere e Scenari\n" + worldEconNews,
-    "### Risultati Giorno Precedente\n" + sportPrevDay,
-    "### Programmazione TV Sportiva\n" + sportTv,
+    "### Risultati Ultime 24 Ore\n" + sportPrevDay,
+    "### Programmazione TV Sportiva Giornaliera\n" + sportTv,
     "### Eventi e Cronache Milano/Navigli\n" + milanLocal,
     "### Eventi e Cronache Calabria\n" + calabriaLocal,
     "### Meteo Lombardia e Calabria\n" + weather,
@@ -335,8 +365,8 @@ function makePrompt(dateString, sourcesContext) {
     'Sei il direttore di "Clark Today". Prepara l\'edizione aggiornata a: ' + dateString + ".",
     "Usa le fonti raccolte in fondo per ciascuna sezione:",
     "- Notizie ed editoriali: basati su ANSA, Fatto Quotidiano e Corriere (e alternative).",
-    '- Risultati del giorno prima ("sportResults"): basati su OA Sport o alternative, privilegiando la giornata precedente a ' + dateString + ".",
-    '- Programmazione TV sportiva di oggi ("sportTv"): estrai orari, eventi e canali presenti; se mancano, scrivi "Da verificare" senza inventare.',
+    '- Risultati ultime 24 ore ("sportResults"): riporta SOLO i risultati finali piu recenti e rilevanti delle ultime 24 ore emersi dalle fonti sportive, SENZA cronaca o commenti lunghi, includendo quanti piu risultati finali possibile per disciplina.',
+    '- Programmazione TV sportiva giornaliera ("sportTv"): estrai dalla pagina/estratto TV odierno gli eventi in programma oggi con orario, disciplina/evento e canale/piattaforma; se un orario o canale non e riportato, scrivi "Da verificare" senza inventare.',
     "- Eventi/cronache su Milano/Navigli e Calabria: basati sulle fonti locali e alternative, evitando date passate.",
     '- Meteo ("almanac.weather"): basati sui dati meteo forniti per Lombardia e Calabria.',
     '- Musica ("music"): mostra SOLO singoli (titolo singolo + artista), MAI album o compilation. In "currentTop10" metti 10 singoli attuali; nei decenni (10, 20 e 30 anni fa) metti singoli iconici di quegli anni.',
@@ -401,4 +431,3 @@ run().catch((err) => {
   console.error(err);
   process.exit(1);
 });
-    
