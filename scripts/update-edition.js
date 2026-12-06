@@ -87,7 +87,6 @@ async function collectRssWithFallback(name, urls, limit = 6) {
   return "Nessun feed RSS disponibile al momento su fonte primaria o alternativa.";
 }
 
-// Estrae righe con orario (HH:MM) o blocchi testuali utili per la programmazione sportiva TV
 function extractSportTvLines(htmlText, maxLines = 35) {
   const cleaned = cleanText(htmlText);
   const timeMatches = cleaned.match(/(?:^|\s)([01]?\d|2[0-3]):[0-5]\d\b[^0-9]{10,140}/g) || [];
@@ -117,7 +116,6 @@ async function collectSportTv() {
   return "Palinsesto TV sportivo non accessibile automaticamente al momento.";
 }
 
-// Estrae righe o tabelle utili per le classifiche dei singoli
 function extractSinglesLines(htmlText, maxLines = 35) {
   const rowMatches = htmlText.match(/<tr[\s\S]*?<\/tr>/gi) || [];
   const rows = rowMatches
@@ -278,6 +276,121 @@ async function callGeminiWithRetry(models, prompt, apiKey, retriesPerModel = 2) 
       const data = await res.json();
       if (res.ok) {
         console.log(`Risposta ricevuta dal modello "${modelName}" al tentativo ${attempt}.`);
+        return data;
+      }
+
+      const message = data.error?.message || "Errore durante la chiamata a Gemini API";
+      lastError = new Error(message);
+
+      const isTemporaryLoad =
+        res.status === 503 ||
+        res.status === 429 ||
+        /high demand|overloaded|try again later|temporarily/i.test(message);
+
+      if (isTemporaryLoad) {
+        const waitMs = attempt * 15000;
+        console.warn(`[${modelName}] Tentativo ${attempt}/${retriesPerModel} in sovraccarico (${message}). Attesa ${waitMs / 1000}s...`);
+        await sleep(waitMs);
+        continue;
+      }
+
+      break;
+    }
+  }
+
+  throw lastError || new Error("Tutti i tentativi verso Gemini API sono falliti.");
+}
+
+function buildPrompt(dateString, sourcesContext) {
+  const schemaExample = [
+    "{",
+    `  "dateString": "${dateString}",`,
+    '  "editionNumber": "Edizione Quotidiana Autonoma",',
+    '  "price": "Edizione Digitale Quotidiana",',
+    '  "frontPage": { "kicker": "...", "headline": "...", "deck": "...", "leadSummary": "...", "teasers": [{"page":2,"section":"...","title":"...","text":"..."}] },',
+    '  "politics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "positions": [{"side":"...","stance":"..."}], "objectiveVerdict": "..." },',
+    '  "geopolitics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "historicalContext": "...", "futureOutlook": "..." },',
+    '  "crime": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "timeline": ["...","...","..."], "judicialStatus": "..." },',
+    '  "economy": { "headline": "...", "deck": "...", "metrics": [{"label":"...","value":"...","delta":"..."}], "editorial": ["...","...","..."], "investmentThesis": "..." },',
+    '  "sportResults": { "dateRef": "...", "disciplines": [{"name":"...","detail":"..."}] },',
+    '  "sportTv": { "sourceNote": "...", "events": [{"time":"...","sport":"...","event":"...","channel":"..."}] },',
+    '  "eventsMilan": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },',
+    '  "eventsCalabria": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },',
+    '  "almanac": { "saint": {"name":"...","description":"..."}, "weather": {"lombardy":"...","calabria":"..."}, "horoscope": [{"sign":"...","text":"..."}] },',
+    '  "music": { "currentLabel": "...", "currentTop10": ["1. ..."], "decades": [{"year":"10 Anni Fa","songs":["1. ..."]},{"year":"20 Anni Fa","songs":["1. ..."]},{"year":"30 Anni Fa","songs":["1. ..."]}] }',
+    "}"
+  ].join("\n");
+
+  return [
+    `Sei il direttore del quotidiano italiano "Clark Today". Prepara un'edizione giornaliera completa, precisa e aggiornata alla data odierna: ${dateString}.`,
+    "Usa le fonti raccolte qui sotto per ciascuna sezione richiesta:",
+    "- Notizie generaliste ed editoriali (politica, geopolitica, cronaca, economia): basati su ANSA, Il Fatto Quotidiano e Corriere della Sera (e relative alternative).",
+    `- Risultati del giorno prima ("sportResults"): basati su OA Sport o fonti sportive alternative, privilegiando i risultati/eventi della giornata precedente rispetto a ${dateString}.`,
+    '- Programmazione eventi sportivi TV di oggi ("sportTv"): estrai dagli estratti di guida TV sportiva gli eventi con orario, disciplina/evento e canale/emittente reale. Se un orario o canale non e esplicitamente presente nell estratto, scrivi "Da verificare" invece di inventarlo.',
+    '- Cronache locali ed eventi ("eventsMilan" ed "eventsCalabria"): basati sulle fonti di Milano/Navigli e Calabria, evitando date passate.',
+    '- Meteo ("almanac.weather"): basati sui dati meteo forniti per Lombardia e Calabria.',
+    '- Musica ("music"): mostra ESCLUSIVAMENTE singoli (canzoni/tracce singole con titolo del singolo e artista), MAI album, dischi, colonne sonore intere o compilation. In "currentTop10" inserisci 10 singoli attuali dalle classifiche dei singoli raccolte; in "decades" (10, 20 e 30 anni fa) inserisci singoli iconici o di classifica dei rispettivi anni.',
+    "",
+    "Regole di precisione:",
+    "- Non inventare MAI orari TV o punteggi non presenti nelle fonti.",
+    "- Restituisci SOLO un oggetto JSON valido (senza markdown ```json) con questa esatta struttura:",
+    "",
+    schemaExample,
+    "",
+    "FONTI RACCOLTE OGGI:",
+    sourcesContext
+  ].join("\n");
+}
+
+async function run() {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("GEMINI_API_KEY non impostata nei Secrets.");
+  }
+
+  const nowIt = new Date().toLocaleDateString("it-IT", {
+    timeZone: "Europe/Rome",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+  const dateString = nowIt.charAt(0).toUpperCase() + nowIt.slice(1);
+
+  const sourcesContext = await collectAllSources();
+  const prompt = buildPrompt(dateString, sourcesContext);
+
+  const data = await callGeminiWithRetry(["gemini-3.8-flash", "gemini-3.6-flash"], prompt, process.env.GEMINI_API_KEY, 2);
+
+  const rawText = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+  const match = rawText.match(/\{[\s\S]*\}/);
+  if (!match) {
+    throw new Error("Il modello non ha restituito un JSON valido.");
+  }
+
+  const parsed = JSON.parse(match[0]);
+  let html = fs.readFileSync("index.html", "utf8");
+  const markerStart = "const DEFAULT_EDITION = ";
+  const markerEnd = ";\n\n    const PAGE_NAMES = ";
+  const startIdx = html.indexOf(markerStart);
+  const endIdx = html.indexOf(markerEnd);
+
+  if (startIdx === -1 || endIdx === -1) {
+    throw new Error("Marcatori DEFAULT_EDITION non trovati in index.html");
+  }
+
+  html =
+    html.slice(0, startIdx + markerStart.length) +
+    JSON.stringify(parsed, null, 2) +
+    html.slice(endIdx);
+
+  fs.writeFileSync("index.html", html, "utf8");
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+ricevuta dal modello "${modelName}" al tentativo ${attempt}.`);
         return data;
       }
 
