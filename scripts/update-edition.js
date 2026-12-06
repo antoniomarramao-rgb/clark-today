@@ -45,14 +45,12 @@ function parseRssEntries(xmlText, limit = 12) {
   return items;
 }
 
-async function fetchSafe(label, url, timeoutMs = 7500) {
+async function fetchSafe(label, url, timeoutMs = 8000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       signal: ctrl.signal,
-      headersTimeout: timeoutMs,
-      bodyTimeout: timeoutMs,
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; ClarkTodayBot/1.0)",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -179,7 +177,7 @@ async function getWeatherMultiDay() {
   try {
     const omUrl =
       "https://api.open-meteo.com/v1/forecast?latitude=45.4642,38.1113&longitude=9.1900,15.6473&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=Europe/Rome";
-    const omRaw = await fetchSafe("Open-Meteo 5gg", omUrl, 6500);
+    const omRaw = await fetchSafe("Open-Meteo 5gg", omUrl, 7000);
     if (!omRaw) return "Dati meteo non disponibili.";
 
     const j = JSON.parse(omRaw);
@@ -263,8 +261,9 @@ async function collectSources() {
     getRss(
       "Calabria",
       [
+        "https://www.ansa.it/calabria/notizie/calabria_rss.xml",
         "https://www.lacnews24.it/feed/",
-        "https://www.ansa.it/calabria/notizie/calabria_rss.xml"
+        "https://www.strill.it/feed/"
       ],
       10
     ),
@@ -279,8 +278,9 @@ async function collectSources() {
     getRss(
       "Cinema e Serie TV",
       [
-        "https://www.movieplayer.it/rss/news/",
-        "https://www.comingsoon.it/rss/news/"
+        "https://www.ansa.it/sito/notizie/cultura/cinema/cinema_rss.xml",
+        "https://www.badtaste.it/feed/",
+        "https://www.everyeye.it/serie-tv/rss/"
       ],
       10
     ),
@@ -313,29 +313,51 @@ async function callGemini(models, prompt, apiKey, retries = 2) {
       encodeURIComponent(apiKey);
 
     for (let i = 1; i <= retries; i++) {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        console.log("OK da " + model + " (tentativo " + i + ")");
-        return data;
-      }
-      const msg = data.error?.message || "Errore API";
-      lastErr = new Error(msg);
-      const busy =
-        res.status === 503 ||
-        res.status === 429 ||
-        /high demand|overloaded|try again later|temporarily/i.test(msg);
-      if (busy) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        const data = await res.json();
+        if (res.ok) {
+          console.log("OK da " + model + " (tentativo " + i + ")");
+          return data;
+        }
+        const msg = data.error?.message || "Errore API";
+        lastErr = new Error(msg);
+        const busy =
+          res.status === 503 ||
+          res.status === 429 ||
+          /high demand|overloaded|try again later|temporarily/i.test(msg);
+        if (busy) {
+          const wait = i * 15000;
+          console.warn("[" + model + "] Picco carico. Attesa " + wait / 1000 + "s...");
+          await sleep(wait);
+          continue;
+        }
+        break;
+      } catch (err) {
+        clearTimeout(timeoutId);
+        lastErr = err;
         const wait = i * 15000;
-        console.warn("[" + model + "] Picco carico. Attesa " + wait / 1000 + "s...");
+        console.warn(
+          "[" +
+            model +
+            "] Errore/timeout rete (" +
+            (err.cause?.code || err.message) +
+            "). Attesa " +
+            wait / 1000 +
+            "s..."
+        );
         await sleep(wait);
-        continue;
       }
-      break;
     }
   }
   throw lastErr;
