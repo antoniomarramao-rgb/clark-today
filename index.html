@@ -549,214 +549,339 @@
     const API_KEY_STORAGE = "clark_today_gemini_key";
 
     const DEFAULT_EDITION = {
-      dateString: "Domenica 6 Dicembre 2026",
-      editionNumber: "Anno I — N. 340",
-      price: "Edizione Digitale Quotidiana",
-      frontPage: {
-        kicker: "L'APERTURA DEL GIORNO • MANOVRA, POLITICA E SCENARI",
-        headline: "Scontro politico dopo Atreju: maggioranza blinda i conti, opposizioni in piazza sulla sanità",
-        deck: "Dal palco del Circo Massimo Meloni rivendica stabilità e crescita; il centrosinistra attacca sui fondi al Servizio Sanitario Nazionale mentre i mercati riflettono sulla transizione energetica.",
-        leadSummary: "La domenica politica si apre sotto il segno della polarizzazione. Dopo l'intervento della premier Giorgia Meloni alla kermesse di Atreju, le forze di opposizione replicano contestando le scelte della legge di bilancio e affiancando le mobilitazioni di medici e infermieri. Sullo sfondo resta aperto il nodo dei costi energetici e della competitività industriale italiana, mentre sul fronte internazionale si aggrava l'escalation tra Mosca e Kiev con i nuovi raid su Zaporizhzhia.",
-        teasers: [
-          { page: 2, section: "Politica", title: "Legge di bilancio e sanità: il confronto tra governo e opposizione", text: "Posizioni dei partiti, nodi delle risorse e analisi oggettiva sulla tenuta dei conti pubblici." },
-          { page: 3, section: "Geopolitica", title: "Ucraina, nuova notte di raid: colpita Zaporizhzhia, droni su Redkino", text: "Radici storiche del conflitto, equilibrio militare e prospettive diplomatiche per l'inverno." },
-          { page: 4, section: "Cronaca Nera", title: "Delitto di Garlasco, svolta nell'inchiesta bis: perquisito il RIS di Parma", text: "Indagati un ufficiale dei carabinieri e l'ex comandante Garofano sulle analisi del 2007." },
-          { page: 5, section: "Economia", title: "Oro e argento tornano beni rifugio mentre il comparto crypto corregge", text: "L'oro supera i 3.720 dollari l'oncia: cosa spinge i flussi e perché resta un asset strategico." },
-          { page: 6, section: "Sport • Risultati", title: "Frosinone-Inter 4-4, Napoli battuto dal Lecce; pole di Hadjar ad Abu Dhabi", text: "Tutti i risultati di sabato 5 dicembre tra Serie A, LBA, F1, sci alpino e biathlon." },
-          { page: 7, section: "Sport in TV", title: "Domenica di fuoco: GP Abu Dhabi alle 14, Milan-Parma alle 20:45", text: "La guida completa agli eventi di oggi con orari e canali TV (fonte Simonesalvador.it)." },
-          { page: 8, section: "Eventi Milano", title: "Artigiano in Fiera a Rho, Musei Gratis e concerti Candlelight", text: "Tutti gli appuntamenti di domenica 6 dicembre tra Milano e hinterland." },
-          { page: 9, section: "Eventi Calabria", title: "Teatro a Catanzaro, luminarie a Oppido Mamertina e Praia Straordinaria", text: "Spettacoli, accensioni natalizie e sagre nella domenica calabrese." },
-          { page: 10, section: "Almanacco", title: "San Nicola, meteo freddo al Nord e instabile sullo Ionio, Oroscopo", text: "Le stelle di domenica 6 dicembre e le previsioni su Lombardia e Calabria." },
-          { page: 11, section: "Musica", title: "Sfera Ebbasta monopolizza la Top 10 FIMI con 'Purosangue'", text: "La classifica dei singoli della settimana 49 e le Top 10 di 10, 20 e 30 anni fa." }
+  "dateString": "Domenica 6 dicembre 2026",
+  "editionNumber": "Edizione Quotidiana Autonoma",
+  "price": "Edizione Digitale Quotidiana",
+  "frontPage": {
+    "kicker": "LA SESSIONE DI BILANCIO",
+    "headline": "Manovra 2027, rush finale al Senato: braccio di ferro su cuneo e sanità",
+    "deck": "Emendamenti blindati in Commissione Bilancio mentre scade il termine per i fondi residui del PNRR. A Milano parte la settimana di Sant'Ambrogio tra sicurezza e debutto scaligero.",
+    "leadSummary": "Domenica di serrate trattative a Palazzo Madama: la maggioranza cerca la quadratura del cerchio sulle coperture per la decontribuzione strutturale e il piano straordinario per il personale medico, con le opposizioni che annunciano ostruzionismo sugli sgravi fiscali agli autonomi. Intanto il Paese entra nel clou delle festività: Milano vive la seconda giornata della fiera degli Oh Bej! Oh Bej! alla vigilia della Prima della Scala, mentre il Sud fa i conti con un'ondata di maltempo che interessa l'arco tirrenico.",
+    "teasers": [
+      {
+        "page": 2,
+        "section": "Politica",
+        "title": "Taglio del cuneo e sanità pubblica",
+        "text": "Il governo punta all'approvazione del testo entro il 20 dicembre per evitare l'esercizio provvisorio."
+      },
+      {
+        "page": 4,
+        "section": "Geopolitica",
+        "title": "Patto UE sulle materie prime critiche",
+        "text": "Bruxelles stringe accordi strategici per ridurre la dipendenza tecnologica da Pechino entro il 2030."
+      },
+      {
+        "page": 6,
+        "section": "Economia",
+        "title": "BTP Valore e rendimenti sovrani",
+        "text": "Lo spread Btp/Bund scende a quota 112 punti base con l'inflazione eurozona ancorata all'1,9%."
+      },
+      {
+        "page": 8,
+        "section": "Sport",
+        "title": "Serie A: Milan corsaro, pari a Torino",
+        "text": "I rossoneri passano a Bergamo nell'anticipo del sabato, oggi fari puntati sul derby del Sole tra Napoli e Roma."
+      }
+    ]
+  },
+  "politics": {
+    "headline": "Legge di Bilancio: il nodo coperture tra clausole di salvaguardia e spesa sanitaria",
+    "deck": "Il Ministero dell'Economia esclude lo scostamento: sul tavolo 1,5 miliardi per il piano straordinario delle assunzioni mediche.",
+    "editorial": [
+      "Il conto alla rovescia per la Legge di Bilancio 2027 entra nella sua fase più critica nell'aula di Palazzo Madama. La maggioranza di governo rivendica la solidità dell'impianto macroeconomico, garantito dal rispetto dei parametri del nuovo Patto di Stabilità europeo, che impone un percorso rigoroso di riduzione del disavanzo strutturale. Tuttavia, la tenuta della coalizione viene messa alla prova dalle richieste incrociate: se da un lato la Lega preme per l'estensione della flat tax fino a 100.000 euro di fatturato per le partite Iva, Fratelli d'Italia insiste sulla priorità assoluta di confermare l'accorpamento delle prime due aliquote Irpef e il sostegno alla natalità.",
+      "Le opposizioni, dal Partito Democratico al Movimento 5 Stelle fino ad Alleanza Verdi e Sinistra, hanno depositato oltre duemila emendamenti concentrati quasi esclusivamente su due capitoli: il rifinanziamento del Fondo Sanitario Nazionale, giudicato insufficiente a coprire l'aumento dei costi dei farmaci innovativi e lo smaltimento delle liste d'attesa, e il ripristino di misure universali di contrasto alla povertà lavorativa. Dal Nazareno si denuncia un taglio surrettizio dei servizi territoriali, mentre l'opposizione unitaria minaccia di prolungare la discussione notturna per costringere l'esecutivo alla fiducia tecnica già a metà settimana.",
+      "A fare da sfondo alle schermaglie parlamentari vi è la scadenza inderogabile della verifica finale del PNRR, che vede l'Italia impegnata nella rendicontazione degli ultimi target infrastrutturali. Il ministro dell'Economia ha ribadito ieri ai capigruppo che ogni modifica al testo base dovrà avere copertura finanziaria certa e immediata, senza alcun ricorso a nuovo debito: una linea di rigore indispensabile per mantenere il favore delle agenzie di rating in vista delle emissioni di titoli di Stato del primo trimestre 2027."
+    ],
+    "positions": [
+      {
+        "side": "Maggioranza di Centrodestra",
+        "stance": "Difesa della disciplina di bilancio, priorità al taglio del carico fiscale sul lavoro dipendente, incentivi alle famiglie con figli e ampliamento del regime forfettario."
+      },
+      {
+        "side": "Opposizioni (PD, M5S, AVS)",
+        "stance": "Richiesta di un piano straordinario da 5 miliardi per la sanità pubblica, salario minimo legale e cancellazione dei condoni fiscali inclusi nella manovra."
+      }
+    ],
+    "objectiveVerdict": "L'esecutivo dispone dei numeri parlamentari per blindare il provvedimento attraverso la fiducia, ma il margine di manovra fiscale ristretto limiterà le concessioni parlamentari a micro-interventi localistici, lasciando insolute le tensioni strutturali sulla sostenibilità del sistema sanitario."
+  },
+  "geopolitics": {
+    "headline": "Summit di Copenaghen: l'Unione Europea lancia l'alleanza strategica per il litio e i semiconduttori",
+    "deck": "Accordo tra 18 Paesi membri e partner nordici per garantire l'autonomia industriale di fronte al protezionismo commerciale globale.",
+    "editorial": [
+      "I leader e i ministri dell'Industria dell'Unione Europea si sono riuniti a Copenaghen per formalizzare l'Atto di Sicurezza delle Forniture Strategiche, un programma quinquennale volto a ridurre al minimo la vulnerabilità del continente nelle filiere dei minerali rari, delle batterie avanzate e della produzione di microchip. Con la crescente frammentazione degli scambi internazionali e l'inasprimento dei dazi bilaterali tra Stati Uniti e Cina, Bruxelles tenta di edificare un proprio polo di resilienza manifatturiera.",
+      "Il piano prevede la costituzione di una riserva comune europea di litio, cobalto e terre rare raffinate, finanziata congiuntamente dalla Banca Europea per gli Investimenti e da consorzi industriali privati. Inoltre, vengono stanziati incentivi fiscali armonizzati per attrarre gigafactory nei territori dell'Europa meridionale e centro-orientale, trasformando la transizione ecologica da fattore di costo a leva di reindustrializzazione continentale.",
+      "Le reazioni internazionali evidenziano la portata del cambiamento: mentre Washington guarda con cauta approvazione all'irrobustimento tecnologico dell'alleato atlantico, Pechino ha espresso preoccupazione per quelle che definisce misure discriminatorie contrarie ai principi del libero commercio. Per l'Europa, tuttavia, la mossa rappresenta un passaggio obbligato per preservare la sovranità economica e la competitività dell'automotive e dell'aerospazio nel prossimo decennio."
+    ],
+    "historicalContext": "Dopo la crisi pandemica del 2020 e lo shock energetico del 2022, l'Unione Europea ha progressivamente abbandonato il modello di fornitura 'just in time' a basso costo per abbracciare la dottrina del 'derisking' e della sicurezza economica.",
+    "futureOutlook": "Nei prossimi mesi saranno siglati i primi contratti d'acquisto congiunto con Paesi dell'America Latina e dell'Africa occidentale, con l'obiettivo di coprire entro il 2028 almeno il 40% del fabbisogno continentale tramite canali certificati e miniere a basso impatto ecologico."
+  },
+  "crime": {
+    "headline": "Operazione 'Fronte Invisibile': maxi-sequestro di beni per 85 milioni tra Lombardia e Svizzera",
+    "deck": "La Guardia di Finanza di Milano smantella una rete dedita al riciclaggio e alle fatture false gestita da colletti bianchi legati alla 'ndrangheta.",
+    "editorial": [
+      "Una vasta operazione coordinata dalla Direzione Distrettuale Antimafia di Milano ha portato alle prime ore dell'alba all'esecuzione di 24 misure cautelari e al sequestro preventivo di immobili di pregio, quote societarie e conti correnti per un valore complessivo di oltre 85 milioni di euro. L'indagine, denominata 'Fronte Invisibile', ha documentato l'infiltrazione di capitali illeciti nel tessuto economico della Brianza e dell'hinterland milanese, in particolare nei comparti dell'edilizia privata, della logistica e della ristorazione di alta fascia.",
+      "Al centro della struttura vi era un collegio di professionisti compiacenti – tra cui commercialisti, periti contabili e consulenti finanziari con base operativa tra Lugano e il centro di Milano – incaricati di ripulire i proventi del narcotraffico attraverso un dedalo di società cartiere registrate in giurisdizioni a fiscalità agevolata. I proventi, ripuliti da complessi passaggi telematici, venivano poi reinvestiti nell'acquisizione all'asta di compendi immobiliari e complessi commerciali in difficoltà finanziaria.",
+      "Il procuratore aggiunto di Milano ha sottolineato in conferenza stampa come il metodo criminale si sia evoluto: non più intimidazioni armate sul territorio, ma un'offerta sistematica di liquidità tossica a imprenditori in crisi di liquidità, progressivamente estromessi dalla guida delle proprie aziende. Le indagini bancarie e i riscontri dei finanzieri hanno evidenziato la collaborazione fondamentale delle autorità elvetiche, che hanno congelato tempestivamente asset per decine di milioni."
+    ],
+    "timeline": [
+      "Novembre 2024: Le segnalazioni per operazioni bancarie sospette su una serie di ditte edili milanesi fanno scattare i primi accertamenti patrimoniali.",
+      "Febbraio 2026: Vengono intercettate comunicazioni criptate che rivelano l'esistenza di conti cifrati aperti presso istituti bancari elvetici e fiduciarie cipriote.",
+      "5 Dicembre 2026: Il GIP del Tribunale di Milano firma le ordinanze di custodia cautelare e i decreti di sequestro d'urgenza eseguiti all'alba odierna."
+    ],
+    "judicialStatus": "Delle 24 persone destinatarie della misura cautelare, 14 sono state condotte in carcere, 8 si trovano agli arresti domiciliari e per 2 professionisti è scattata l'interdizione dalla professione. Gli interrogatori di garanzia cominceranno martedì davanti al GIP."
+  },
+  "economy": {
+    "headline": "Mercati europei solidi a fine anno: Piazza Affari chiude sopra i 34.500 punti",
+    "deck": "Banche e titoli industriali spingono il Ftse Mib. Gli investitori guardano all'ultimo vertice BCE prima della pausa natalizia.",
+    "metrics": [
+      {
+        "label": "FTSE MIB",
+        "value": "34.620,40",
+        "delta": "+0,45%"
+      },
+      {
+        "label": "Spread BTP/Bund (10Y)",
+        "value": "112 pb",
+        "delta": "-3 pb"
+      },
+      {
+        "label": "EUR/USD",
+        "value": "1,0845",
+        "delta": "+0,15%"
+      },
+      {
+        "label": "Petrolio Brent ($/barile)",
+        "value": "73,20",
+        "delta": "-0,60%"
+      }
+    ],
+    "editorial": [
+      "La Borsa di Milano ha archiviato la prima settimana di dicembre all'insegna della stabilità e dell'ottimismo moderato, consolidando i guadagni maturati negli ultimi trimestri. Il listino principale milanese, sostenuto dal comparto bancario e dalle utility, beneficia del rientro controllato dell'inflazione nell'Eurozona e della prospettiva di un graduale e misurato percorso di allentamento dei tassi da parte dell'Eurotower nell'arco del 2027.",
+      "A catalizzare gli acquisti su Piazza Affari sono stati in particolare i grandi istituti di credito, che continuano a generare redditività robusta e generosi flussi cedolari, affiancati dal settore dell'energia e delle reti, favorito dal ribasso dei rendimenti obbligazionari. Il differenziale di rendimento tra BTP decennale e Bund tedesco si è attestato sui minimi degli ultimi tre anni a 112 punti base, segnalando la fiducia degli investitori istituzionali nella gestione delle finanze pubbliche italiane.",
+      "Sul fronte macroeconomico, i dati sull'indice PMI composito dell'area euro mostrano una tenuta dei servizi a fronte di una persistente debolezza della manifattura pesante, specialmente tedesca. Tuttavia, il calo dei prezzi dell'energia al barile e la ripresa dei consumi interni per la stagione natalizia alimentano la convinzione che l'economia italiana possa chiudere il 2026 con un tasso di crescita del PIL vicino allo 0,8%, in linea con le stime del DEF."
+    ],
+    "investmentThesis": "Favorire una ponderazione tattica sui titoli governativi a scadenza intermedia (5-7 anni) e selezionare corporate bond europei di qualità 'investment grade', mantenendo un'esposizione azionaria focalizzata su società ad alto dividendo e forte generazione di cassa."
+  },
+  "sportResults": {
+    "dateRef": "Sabato 5 dicembre 2026",
+    "disciplines": [
+      {
+        "name": "Serie A Calcio - 14ª Giornata",
+        "detail": "Atalanta - Milan 1-2 (34' Lookman, 58' Pulisic, 82' Morata); Juventus - Bologna 1-1 (22' Orsolini, 67' Vlahovic); Como - Venezia 2-0 (41' Cutrone, 77' Strefezza)."
+      },
+      {
+        "name": "Serie B Calcio - 16ª Giornata",
+        "detail": "Catanzaro - Brescia 2-1 (18' Iemmello, 52' Borrelli, 89' Biasci); Cosenza - Modena 1-1 (30' Tutino, 74' Palumbo); Cremonese - Reggiana 3-0."
+      },
+      {
+        "name": "Basket Serie A (LBA) - 10ª Giornata",
+        "detail": "Segafredo Virtus Bologna - Bertram Derthona Tortona 88-79; Banco di Sardegna Sassari - Dolomiti Energia Trentino 74-81."
+      },
+      {
+        "name": "Sci Alpino - Coppa del Mondo Beaver Creek",
+        "detail": "Discesa Libera Maschile sulla Birds of Prey: 1° Marco Odermatt (SUI) 1:41.12, 2° Cyprien Sarrazin (FRA) +0.18, 3° Dominik Paris (ITA) +0.34."
+      }
+    ]
+  },
+  "sportTv": {
+    "sourceNote": "Orari ufficiali per il territorio italiano (CET) - Programmazione TV e Streaming",
+    "events": [
+      {
+        "time": "12:30",
+        "sport": "Calcio - Serie A",
+        "event": "Genoa vs Torino (14ª Giornata)",
+        "channel": "DAZN"
+      },
+      {
+        "time": "15:00",
+        "sport": "Calcio - Serie A",
+        "event": "Fiorentina vs Cagliari e Hellas Verona vs Empoli",
+        "channel": "DAZN / Zona DAZN"
+      },
+      {
+        "time": "17:30",
+        "sport": "Basket - LBA Serie A",
+        "event": "EA7 Emporio Armani Milano vs Umana Reyer Venezia",
+        "channel": "DAZN / Eurosport 2"
+      },
+      {
+        "time": "18:00",
+        "sport": "Calcio - Serie A",
+        "event": "Lazio vs Parma",
+        "channel": "DAZN / Sky Sport Calcio"
+      },
+      {
+        "time": "18:30",
+        "sport": "Sci Alpino - Coppa del Mondo",
+        "event": "SuperG Maschile da Beaver Creek (USA)",
+        "channel": "Rai Sport / Eurosport 1"
+      },
+      {
+        "time": "20:45",
+        "sport": "Calcio - Serie A",
+        "event": "Napoli vs Roma (Big match al Maradona)",
+        "channel": "DAZN"
+      }
+    ]
+  },
+  "eventsMilan": {
+    "area": "Milano & Hinterland",
+    "items": [
+      {
+        "type": "Tradizione e Folclore",
+        "title": "Fiera degli Oh Bej! Oh Bej!",
+        "detail": "Al Castello Sforzesco e lungo Piazza Castello centinaia di bancarelle storiche di artigianato, dolciumi e caldarroste per la seconda giornata di celebrazioni patronali."
+      },
+      {
+        "type": "Cultura e Mostre",
+        "title": "Aspettando la Prima della Scala",
+        "detail": "Mostre tematiche al Ridotto dei Palchi e conferenze diffuse nei musei civici dedicate all'opera inaugurale della stagione lirica 2026/2027 in scena domani 7 dicembre."
+      },
+      {
+        "type": "Famiglie e Fiere",
+        "title": "Artigiano in Fiera - Fieramilano Rho",
+        "detail": "Weekend conclusivo per il grande salone mondiale dedicato alle tradizioni produttive con 7 padiglioni a ingresso gratuito su prenotazione."
+      },
+      {
+        "type": "Musica Live",
+        "title": "Concerto d'Avvento alla Basilica di Sant'Ambrogio",
+        "detail": "Ore 16:30, esecuzione dei mottetti rinascimentali e canti ambrosiani con il Coro dei Musici Civici. Ingresso libero fino a esaurimento posti."
+      }
+    ]
+  },
+  "eventsCalabria": {
+    "area": "Calabria (Tutte le Province)",
+    "items": [
+      {
+        "type": "Feste Religiose e Popolari",
+        "title": "Festa di San Nicola a San Nicola Arcella e Bivona",
+        "detail": "Processioni patronali, benedizione del mare e degustazioni di dolci tradizionali e crespelle nelle comunità costiere del Cosentino e del Vibonese."
+      },
+      {
+        "type": "Enogastronomia",
+        "title": "Festa dell'Olio Nuovo e dei Sapori d'Autunno a Gerace",
+        "detail": "Nel suggestivo borgo medievale della Locride, percorsi di degustazione di oli extravergine della cultivar Geracese, formaggi aspromontani e caldarroste."
+      },
+      {
+        "type": "Cultura e Natale",
+        "title": "Accensione delle Luci e Mercatini a Cosenza",
+        "detail": "Lungo Corso Mazzini e piazza Bilotti inaugurazione del villaggio natalizio degli artigiani con concerti itineranti di zampognari tradizionali."
+      },
+      {
+        "type": "Teatro e Arte",
+        "title": "Stagione Teatrale al Teatro Cilea di Reggio Calabria",
+        "detail": "Ore 20:45, in scena la commedia d'autore con la compagnia stabile calabrese; visite guidate speciali al Museo Archeologico Nazionale per i Bronzi di Riace."
+      }
+    ]
+  },
+  "almanac": {
+    "saint": {
+      "name": "San Nicola di Bari (Vescovo di Myra)",
+      "description": "Patrono dei marinai, dei viaggiatori e dei bambini, venerato sia dalla Chiesa cattolica che da quella ortodossa; la sua figura ha dato origine alla tradizione universale di Santa Claus."
+    },
+    "weather": {
+      "lombardy": "Cielo coperto con estesi banchi di nebbia in pianura nelle prime ore del mattino e in serata. Temperature rigide: minime a Milano attorno a 2°C, massime non superiori a 7°C. Gelate diffuse nelle aree rurali dell'hinterland.",
+      "calabria": "Nuvolosità irregolare con piovaschi sparsi sul versante tirrenico (Cosentino e Vibonese). Schiarite più ampie lungo la costa ionica. Venti moderati di Ponente e Libeccio, mare molto mosso. Temperature miti sulle coste (massime fino a 16°C a Reggio), fresche in Sila (5°C)."
+    },
+    "horoscope": [
+      {
+        "sign": "Ariete",
+        "text": "Domenica energica grazie a una Luna stimolante: approfittatene per chiarire una questione familiare prima che inizino le feste."
+      },
+      {
+        "sign": "Toro",
+        "text": "Desiderio di quiete domestica e buon cibo. Gli impegni professionali possono attendere: dedicate la giornata al recupero fisico."
+      },
+      {
+        "sign": "Gemelli",
+        "text": "Vivacità intellettuale e nuovi incontri. Se siete a caccia di regali o idee creative, troverete spunti brillanti e poco convenzionali."
+      },
+      {
+        "sign": "Cancro",
+        "text": "Un pizzico di nostalgia potrebbe affiorare a metà pomeriggio. Circondatevi delle persone care e lasciate andare vecchi rancori."
+      },
+      {
+        "sign": "Leone",
+        "text": "Protagonisti indiscussi nelle relazioni sociali. La vostra generosità verrà premiata con attestati di stima sincera."
+      },
+      {
+        "sign": "Vergine",
+        "text": "Avete programmato ogni dettaglio del weekend, ma un piccolo contrattempo vi insegnerà il valore dell'improvvisazione."
+      },
+      {
+        "sign": "Bilancia",
+        "text": "Armonia e fascino in primo piano. Ottime opportunità per stringere patti d'intesa o rinnovare un legame sentimentale."
+      },
+      {
+        "sign": "Scorpione",
+        "text": "Intuito affilato: intuite le mosse degli altri prima che vengano dichiarate. Usate questa dote con tatto e discrezione."
+      },
+      {
+        "sign": "Sagittario",
+        "text": "Il Sole nel segno amplifica entusiasmo e voglia di viaggiare. Anche una breve gita fuori porta rigenererà il vostro spirito."
+      },
+      {
+        "sign": "Capricorno",
+        "text": "Mente già proiettata agli impegni della prossima settimana. Concedetevi invece qualche ora di svago: ne beneficerà la lucidità."
+      },
+      {
+        "sign": "Acquario",
+        "text": "Dialoghi stimolanti con amici e colleghi. Progetti collettivi prendono forma concreta tra una chiacchiera e un caffè."
+      },
+      {
+        "sign": "Pesci",
+        "text": "Forte sensibilità ed empatia. San Nicola porta serenità nell'ambiente domestico e sblocca un piccolo nodo emotivo."
+      }
+    ]
+  },
+  "music": {
+    "currentLabel": "Classifica Singoli Italia - FIMI / Streaming (Settimana 49, Dicembre 2026)",
+    "currentTop10": [
+      "1. Lazza - 'Orizzonti di Fumo'",
+      "2. Geolier - 'Vento del Sud'",
+      "3. Annalisa feat. Mahmood - 'Eclissi Elettrica'",
+      "4. Blanco - 'Anime Ribelli'",
+      "5. Sfera Ebbasta - 'Milano Gold'",
+      "6. Rose Villain - 'Cattedrali'",
+      "7. Tedua - 'Stelle Fredde'",
+      "8. Billie Eilish - 'Wildflower'",
+      "9. Ghali - 'Radici Nuove'",
+      "10. Mariah Carey - 'All I Want for Christmas Is You' (Rientro natalizio)"
+    ],
+    "decades": [
+      {
+        "year": "10 Anni Fa (Dicembre 2016)",
+        "songs": [
+          "1. Rovazzi - 'Tutto molto interessante'",
+          "2. Clean Bandit ft. Sean Paul & Anne-Marie - 'Rockabye'",
+          "3. Tiziano Ferro - 'Potremmo ritornare'",
+          "4. Rag'n'Bone Man - 'Human'",
+          "5. J-Ax & Fedez - 'Assenzio'"
         ]
       },
-      politics: {
-        headline: "Manovra, sanità e riforme: l'Italia al bivio tra rigore di bilancio e spesa sociale",
-        deck: "Dopo i messaggi dal palco di Atreju e le piazze dei camici bianchi, il Parlamento entra nella fase decisiva della sessione finanziaria.",
-        editorial: [
-          "Il fine settimana romano ha cristallizzato le due narrazioni che domineranno la chiusura dell'anno parlamentare. Da un lato, il governo rivendica la tenuta dei conti pubblici, la riduzione dello spread e la continuità dell'esecutivo come fattore di credibilità internazionale; dall'altro, le opposizioni e le sigle sindacali denunciano un sottofinanziamento strutturale della sanità pubblica e un potere d'acquisto ancora eroso dal caro-energia.",
-          "La partita tecnica si gioca su margini stretti: le regole fiscali europee impongono un percorso graduale di rientro del disavanzo, lasciando poco spazio a interventi espansivi non coperti. Ogni euro destinato al rinnovo dei contratti sanitari o al taglio del cuneo fiscale richiede tagli selettivi o nuove entrate, riaccendendo le tensioni interne tra le diverse sensibilità della maggioranza e offrendo alle opposizioni un terreno fertile per ricompattare il fronte.",
-          "In questo contesto, il vero banco di prova non riguarda soltanto gli annunci politici, ma la capacità amministrativa di trasformare gli stanziamenti in servizi misurabili: riduzione delle liste d'attesa, investimenti nella rete energetica e sostegno mirato ai redditi medio-bassi."
-        ],
-        positions: [
-          { side: "Centrodestra (Maggioranza)", stance: "Difende la linea della prudenza fiscale, sottolineando stabilità politica, tutela dell'occupazione e interventi selettivi su famiglie e imprese senza creare nuovo debito." },
-          { side: "Centrosinistra e Opposizioni", stance: "Contesta l'insufficienza delle risorse per il Servizio Sanitario Nazionale, chiede un salario minimo legale e critica l'assenza di una strategia industriale sulla transizione verde." }
-        ],
-        objectiveVerdict: "Valutazione oggettiva: la stabilità macroeconomica rappresenta un asset reale per ridurre il costo del debito italiano, ma senza riforme strutturali sulla produttività e sull'efficienza della spesa sanitaria il rischio è una crescita troppo lenta per assorbire le disuguaglianze sociali."
-      },
-      geopolitics: {
-        headline: "Ucraina, inverno di logoramento: raid su Zaporizhzhia e attacchi alle infrastrutture energetiche",
-        deck: "Mentre il Cremlino chiude al dialogo con i leader europei, il conflitto entra in una nuova fase di pressione reciproca sulle retrovie.",
-        editorial: [
-          "Le ultime ventiquattro ore confermano che la guerra in Ucraina si sta combattendo sempre più sulla tenuta delle infrastrutture critiche e delle retrovie logistiche. I nuovi bombardamenti russi su Zaporizhzhia hanno colpito aree residenziali provocando decine di feriti, mentre nella notte droni e missili ucraini hanno preso di mira l'impianto chimico di Redkino, nell'oblast di Tver, snodo strategico per la produzione di carburanti speciali.",
-          "Per comprendere l'impasse attuale occorre risalire alla frattura apertasi dopo il 2014 con l'annessione della Crimea e degenerata nell'invasione su larga scala del febbraio 2022. Da quasi cinque anni il conflitto ha ridisegnato l'architettura di sicurezza europea, spingendo l'Unione Europea a rafforzare la difesa comune e ridefinendo le rotte energetiche globali.",
-          "Sul piano diplomatico, le dichiarazioni di Mosca che definiscono 'inutili' i colloqui con gli europei segnalano la volontà russa di negoziare direttamente con Washington da una posizione di forza sul terreno, mentre Kiev punta a mantenere alta la pressione militare per non subire un congelamento sfavorevole del fronte."
-        ],
-        historicalContext: "Dal 2014 al 2026: dodici anni di crisi nel cuore dell'Europa orientale hanno trasformato una disputa territoriale in un confronto sistemico tra modelli di sicurezza e catene di approvvigionamento.",
-        futureOutlook: "Prospettive future: nei prossimi mesi il fattore decisivo sarà la tenuta delle reti elettriche ucraine durante l'inverno e l'eventuale avvio di un tavolo negoziale mediato dagli Stati Uniti nella primavera 2027."
-      },
-      crime: {
-        headline: "Delitto di Garlasco, terremoto nell'inchiesta bis: perquisito il RIS di Parma",
-        deck: "A diciannove anni dall'omicidio di Chiara Poggi, la Procura di Pavia indaga per false dichiarazioni un ufficiale in servizio e l'ex generale Luciano Garofano.",
-        editorial: [
-          "Il caso di Garlasco torna prepotentemente al centro della cronaca giudiziaria italiana con un risvolto investigativo senza precedenti. I carabinieri del Nucleo investigativo di Milano e del Racis di Roma hanno eseguito perquisizioni negli uffici della sezione di Biologia del RIS di Parma e nell'abitazione del tenente colonnello Alberto Marino, indagato dalla Procura di Pavia per false dichiarazioni ai pubblici ministeri.",
-          "Nel registro degli indagati risulta iscritto anche l'ex comandante del RIS, il generale in congedo Luciano Garofano, che si è dichiarato sereno e pronto a chiarire la propria posizione. Gli accertamenti riguardano le attività tecniche svolte nel 2007 sui reperti biologici raccolti nella villetta di via Pascoli, dove il 13 agosto di quell'anno fu uccisa la ventiseienne Chiara Poggi.",
-          "La vicenda riapre interrogativi delicatissimi sul rapporto tra prova scientifica e processo penale, in un caso che ha già attraversato cinque gradi di giudizio fino alla condanna definitiva a 16 anni inflitta nel 2015 ad Alberto Stasi."
-        ],
-        timeline: [
-          "13 agosto 2007: Chiara Poggi viene trovata senza vita nella casa di famiglia a Garlasco (Pavia).",
-          "2015: Condanna definitiva in Cassazione a 16 anni di reclusione per Alberto Stasi.",
-          "Dicembre 2026: Nuova inchiesta della Procura di Pavia con Andrea Sempio indagato e accertamenti sulle perizie biologiche del 2007."
-        ],
-        judicialStatus: "Situazione giudiziaria e azioni future: i magistrati pavesi stanno vagliando l'eventuale omissione o alterazione di elementi tecnici nelle prime analisi di laboratorio; parallelamente, la difesa di Stasi attende gli esiti degli accertamenti per sostenere l'istanza di revisione."
-      },
-      economy: {
-        headline: "Oro e argento tornano al centro dei portafogli: il rally dei metalli preziosi nella tempesta crypto",
-        deck: "Mentre Bitcoin scivola sotto quota 53.000 dollari tra liquidazioni miliardarie, i metalli fisici riaffermano il proprio ruolo di copertura reale.",
-        editorial: [
-          "Nelle ultime sedute i mercati finanziari hanno offerto una dimostrazione plastica della differenza tra asset speculativi ad alta volatilità e riserve di valore storiche. Mentre il comparto delle criptovalute ha subito una brusca correzione — con Bitcoin in calo di oltre il 10% verso area 52.000 dollari e oltre due miliardi di dollari di posizioni liquidate in ventiquattro ore — oro e argento hanno registrato un deciso rimbalzo.",
-          "L'oro spot si è riportato sopra i 3.720 dollari l'oncia e l'argento ha guadagnato circa il 3% risalendo verso i 46 dollari, dopo aver attraversato nel corso del 2026 un ciclo estremamente volatile dai massimi primaverili fino ai minimi di fine novembre. A riaccendere l'interesse degli investitori istituzionali e retail contribuiscono tre fattori: le tensioni geopolitiche persistenti, il timore di nuove vulnerabilità tecnologiche sugli asset digitali e la ricerca di strumenti privi di rischio di controparte.",
-          "Per l'investitore orientato al medio-lungo periodo, l'inserimento graduale di oro e argento tramite strumenti liquidi (ETC fisici o piani di accumulo) non serve a inseguire rendimenti speculativi immediati, bensì a stabilizzare il portafoglio nei momenti in cui azioni e asset digitali subiscono vendite simultanee."
-        ],
-        metrics: [
-          { label: "Oro Spot", value: "~3.724 $/oz", delta: "+1,8% seduta" },
-          { label: "Argento Spot", value: "~45,9 $/oz", delta: "+3,0% seduta" },
-          { label: "Bitcoin (BTC)", value: "~52.000 $", delta: "-10,5% correz." }
-        ],
-        investmentThesis: "Perché è un'opportunità: dopo il ritracciamento autunnale dell'argento e il consolidamento dell'oro, i metalli preziosi offrono oggi un punto d'ingresso più equilibrato come polizza assicurativa contro shock geopolitici e valutari."
-      },
-      sportResults: {
-        dateRef: "Risultati di Sabato 5 Dicembre 2026",
-        disciplines: [
-          { name: "Calcio Maschile (Serie A - 14ª g.)", detail: "Frosinone-Inter 4-4 (folle rimonta nerazzurra nel recupero); Napoli-Lecce 0-1; Monza-Como 2-0 (venerdì Bologna-Roma 1-0). Classifica: Lazio 35, Roma 33, Inter 33, Milan 30." },
-          { name: "Basket Maschile (LBA - 10ª g.)", detail: "Nell'anticipo del sabato netta vittoria dell'Umana Reyer Venezia sulla Bertram Derthona Tortona per 92-73 al Taliercio. In A2 successi esterni per Fortitudo Bologna e Urania Milano." },
-          { name: "Formula 1 (GP Abu Dhabi)", detail: "Qualifiche a Yas Marina: prima pole in carriera per Isack Hadjar (Red Bull) davanti a Kimi Antonelli e George Russell. Verstappen 4°, Piastri 5°, Hamilton 6°, Norris 7°, Leclerc 8°." },
-          { name: "Sci Alpino (CdM Beaver Creek)", detail: "Nel SuperG maschile sulla Birds of Prey trionfo dell'austriaco Raphael Haaser; gara opaca per gli azzurri con Giovanni Franzoni lontano dal podio." },
-          { name: "Biathlon (CdM Hochfilzen)", detail: "Inseguimento maschile: vittoria del francese Eric Perrot davanti al norvegese Sturla Laegreid (+22.7) e all'americano Campbell Wright (+28.4), leader di Coppa. Ottimo 14° Nicola Romanin." },
-          { name: "Nuoto (Mondiali Vasca Corta)", detail: "Penultima giornata di finali con l'Italia protagonista nelle staffette veloci e nei misti in vista della chiusura odierna della rassegna iridata." },
-          { name: "Tennis, Ciclismo, MotoGP e Atletica", detail: "Tennis: Jannik Sinner mostra le prime immagini dopo l'intervento al ginocchio. Ciclismo e MotoGP in pausa invernale tra ritiri pre-stagionali e test aerodinamici; atletica impegnata nei cross europei." }
+      {
+        "year": "20 Anni Fa (Dicembre 2006)",
+        "songs": [
+          "1. Laura Pausini - 'Io canto'",
+          "2. Scissor Sisters - 'I Don't Feel Like Dancin''",
+          "3. Nelly Furtado - 'All Good Things (Come to an End)'",
+          "4. Tiziano Ferro - 'Ed ero contentissimo'",
+          "5. U2 & Green Day - 'The Saints Are Coming'"
         ]
       },
-      sportTv: {
-        sourceNote: "Palinsesto selezionato da Simonesalvador.it — Domenica 6 Dicembre 2026",
-        events: [
-          { time: "12:30", sport: "Calcio • Serie A", event: "Genoa - Torino (14ª giornata)", channel: "DAZN / Zona DAZN" },
-          { time: "14:00", sport: "Formula 1", event: "GP Abu Dhabi — Gara (Yas Marina)", channel: "Sky Sport F1 / NOW (diff. TV8)" },
-          { time: "15:00", sport: "Calcio • Serie A", event: "Lazio - Atalanta (Stadio Olimpico)", channel: "DAZN / Zona DAZN" },
-          { time: "16:00", sport: "Basket • LBA", event: "Acqua S.Bernardo Cantù - Pall. Varese", channel: "Sky Sport Basket / DAZN" },
-          { time: "18:00", sport: "Calcio • Serie A", event: "Juventus - Udinese (Allianz Stadium)", channel: "DAZN / Sky Sport Calcio" },
-          { time: "18:30", sport: "Nuoto", event: "Mondiali Vasca Corta — Finali ultima giornata", channel: "Rai Sport HD / RaiPlay" },
-          { time: "20:45", sport: "Calcio • Serie A", event: "Milan - Parma (San Siro)", channel: "DAZN / Zona DAZN" },
-          { time: "22:00", sport: "Tennis & Sci", event: "United Cup / Sci di Fondo Coppa del Mondo", channel: "SuperTennis / Rai Sport" }
-        ]
-      },
-      eventsMilan: {
-        area: "Milano e Hinterland • Domenica 6 Dicembre 2026",
-        items: [
-          { type: "Fiera", title: "Artigiano in Fiera 2026 — Fieramilano Rho", detail: "Dalle 10:00 alle 22:30 (ingresso gratuito con pass): padiglioni internazionali, degustazioni e giornata clou nell'Area Calabria (Pad. 6) con chef Alessandro Borghese e concerto di Mimmo Cavallaro alle 19:00." },
-          { type: "Cultura", title: "Domenica al Museo — Musei Civici e Statali Gratis", detail: "Ingresso gratuito per tutta la giornata al Castello Sforzesco, Museo del Novecento, Pinacoteca di Brera (su prenotazione) e Gallerie d'Italia." },
-          { type: "Mercato", title: "Wunder Mrkt & Fiera degli Oh Bej!", detail: "Artigianato indipendente, vintage, design e street food tra lo Spirit de Milan (Bovisa) e l'area del Castello Sforzesco nel primo weekend del ponte di Sant'Ambrogio." },
-          { type: "Concerto", title: "Candlelight: Tributo a Queen & Beatles e Colonne Sonore", detail: "Spazio Filippetti (ore 17:30 musiche de Il Signore degli Anelli) e Casa Cardinale Schuster (ore 19:15 Queen & Beatles; ore 21:00 Hans Zimmer) a lume di candela." },
-          { type: "Natale", title: "Villaggio delle Meraviglie ai Giardini Indro Montanelli", detail: "Pista di pattinaggio su ghiaccio, Casa di Babbo Natale e animazioni per famiglie a Porta Venezia per tutta la domenica." }
-        ]
-      },
-      eventsCalabria: {
-        area: "Calabria • Domenica 6 Dicembre 2026",
-        items: [
-          { type: "Teatro", title: "'Natale in Casa Cupiello' — Teatro Politeama, Catanzaro", detail: "Ore 18:00: l'intramontabile capolavoro di Eduardo De Filippo nella celebre versione per attore e pupazzi interpretata da Luca Saccoia con la regia di Lello Serao." },
-          { type: "Festa", title: "'La Luce del Dono' — Oppido Mamertina (RC)", detail: "Ore 18:30 in Piazza Regina Margherita: accensione ufficiale dell'albero e delle luminarie con il Coro Polifonico Maria SS. Annunziata e l'Orchestra Giovanile di Fiati." },
-          { type: "Spettacolo", title: "Premio Praia Straordinaria con Ermal Meta — Praia a Mare (CS)", detail: "Escursioni sull'Isola di Dino nel pomeriggio e cerimonia serale di consegna del premio con la partecipazione del cantautore Ermal Meta." },
-          { type: "Teatro", title: "'Gin Game' con Giuseppe Pambieri e Pamela Villoresi — Soverato (CZ)", detail: "Appuntamento serale al Teatro del Grillo con il celebre testo teatrale di Donald L. Coburn." },
-          { type: "Sagre & Borghi", title: "Calabria Wine Expo (Villa San Giovanni) e Mercatini a Sangineto", detail: "Degustazioni enologiche all'Altafiumara Resort, mercatini natalizi al Castello del Principe di Sangineto e 'Il Racconto di Natale' al Teatro Comunale di Vibo Valentia (ore 16:00)." }
-        ]
-      },
-      almanac: {
-        saint: {
-          name: "San Nicola di Bari (Vescovo di Mira)",
-          description: "Protettore dei bambini, dei marinai, dei commercianti e delle ragazze da marito. Figura storica del IV secolo che ha dato origine alla tradizione di Santa Claus."
-        },
-        weather: {
-          lombardy: "Lombardia: campo di alta pressione con cielo sereno o poco nuvoloso sui rilievi, ma nebbie persistenti sulla pianura padana e lungo il Naviglio. Gelate notturne; massime intorno a 6–7°C a Milano.",
-          calabria: "Calabria: flusso nord-orientale con tempo soleggiato sul Tirreno ma maggiore instabilità sui settori ionici e sul Reggino con piogge sparse. Mare Ionio molto mosso; massime tra 11°C e 15°C."
-        },
-        horoscope: [
-          { sign: "Ariete", text: "Domenica di recupero energetico: evitate discussioni inutili in famiglia e rimandate a lunedì le decisioni pratiche." },
-          { sign: "Toro", text: "Luna favorevole per gli affetti e la casa. Ottimo momento per organizzare le prossime festività con concretezza." },
-          { sign: "Gemelli", text: "Qualche piccolo contrattempo negli spostamenti mattutini, ma il pomeriggio regala incontri stimolanti." },
-          { sign: "Cancro", text: "Sensibilità in primo piano: dedicate tempo a chi vi sta vicino e concedetevi una pausa rigenerante." },
-          { sign: "Leone", text: "Giornata brillante per la vita sociale e le iniziative culturali; una notizia positiva riaccende l'entusiasmo." },
-          { sign: "Vergine", text: "Precisione e ordine vi aiutano a sistemare questioni rimaste in sospeso; serata rilassante." },
-          { sign: "Bilancia", text: "Buon equilibrio tra impegni familiari e tempo libero; favorevoli gli spostamenti fuori porta." },
-          { sign: "Scorpione", text: "Intuito acuto nelle relazioni: saprete cogliere al volo il momento giusto per chiarire un malinteso." },
-          { sign: "Sagittario", text: "Sole nel segno che porta vitalità e voglia di novità; giornata ideale per progetti di viaggio." },
-          { sign: "Capricorno", text: "Riflessione costruttiva sui programmi di fine anno; non trascurate il riposo fisico." },
-          { sign: "Acquario", text: "Creatività e amicizie al centro della domenica: accogliete un invito last-minute." },
-          { sign: "Pesci", text: "Atmosfera serena e ispirata; piccolo colpo di fortuna o soddisfazione personale in serata." }
-        ]
-      },
-      music: {
-        currentLabel: "Top 10 Singoli Italia (FIMI Week 49 • Dicembre 2026)",
-        currentTop10: [
-          "1. Victory Lap — Sfera Ebbasta, Shiva & Geolier",
-          "2. 800 CV — Sfera Ebbasta",
-          "3. Purosangue — Sfera Ebbasta",
-          "4. Non guardarmi così — Sfera Ebbasta",
-          "5. All I Want for Christmas Is You — Mariah Carey",
-          "6. Moonlight — Sfera Ebbasta feat. Tony Boy",
-          "7. Account — Sfera Ebbasta",
-          "8. Lontano — Sfera Ebbasta",
-          "9. Last Christmas — Wham!",
-          "10. Eri solo da incontrare — Alfa"
-        ],
-        decades: [
-          {
-            year: "10 Anni Fa (Dicembre 2016)",
-            songs: [
-              "1. Cheap Thrills — Sia feat. Sean Paul",
-              "2. Faded — Alan Walker",
-              "3. Sofia — Álvaro Soler",
-              "4. Hymn for the Weekend — Coldplay",
-              "5. Vorrei ma non posto — J-Ax & Fedez",
-              "6. Duele el corazón — Enrique Iglesias",
-              "7. I Took a Pill in Ibiza — Mike Posner",
-              "8. One Dance — Drake feat. Wizkid & Kyla",
-              "9. 7 Years — Lukas Graham",
-              "10. Andiamo a comandare — Fabio Rovazzi"
-            ]
-          },
-          {
-            year: "20 Anni Fa (Dicembre 2006)",
-            songs: [
-              "1. One — Mary J. Blige feat. U2",
-              "2. Hips Don't Lie — Shakira feat. Wyclef Jean",
-              "3. Crazy — Gnarls Barkley",
-              "4. Sei nell'anima — Gianna Nannini",
-              "5. Mas que nada — Sérgio Mendes & Black Eyed Peas",
-              "6. I Don't Feel Like Dancin' — Scissor Sisters",
-              "7. Gli ostacoli del cuore — Elisa & Ligabue",
-              "8. Sorry — Madonna",
-              "9. Svegliarsi la mattina — Zero Assoluto",
-              "10. World, Hold On — Bob Sinclar"
-            ]
-          },
-          {
-            year: "30 Anni Fa (Dicembre 1996)",
-            songs: [
-              "1. Wannabe — Spice Girls",
-              "2. Children — Robert Miles",
-              "3. Macarena — Los del Río",
-              "4. Born Slippy — Underworld",
-              "5. La terra dei cachi — Elio e le Storie Tese",
-              "6. Killing Me Softly — Fugees",
-              "7. Un-Break My Heart — Toni Braxton",
-              "8. Strani amori / Incancellabile — Laura Pausini",
-              "9. Lemon Tree — Fool's Garden",
-              "10. Gli anni — 883"
-            ]
-          }
+      {
+        "year": "30 Anni Fa (Dicembre 1996)",
+        "songs": [
+          "1. Robert Miles - 'One and One' (feat. Maria Nayler)",
+          "2. The Fugees - 'Ready or Not'",
+          "3. Underworld - 'Born Slippy .NUXX'",
+          "4. Gala - 'Freed from Desire'",
+          "5. Lucio Dalla - 'Canzone'"
         ]
       }
-    };
+    ]
+  }
+};
 
     const PAGE_NAMES = [
       "1. Prima Pagina",
