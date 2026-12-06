@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clark Today — Edizione del 6 Dicembre 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #faf7f0;
+      --paper-dark: #f0ebe0;
+      --ink: #1a1917;
+      --ink-soft: #4a4741;
+      --accent: #8b1e1e;
+      --rule: #2b2926;
+      --rule-light: #cfc8b8;
+      --nav-bg: #181715;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: #2b2926;
+      color: var(--ink);
+      font-family: 'Lora', Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Barra superiore di navigazione */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      color: #f4f1ea;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #3d3a35;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .brand-mini {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-mini span {
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      background: #2f2d29;
+      color: #f4f1ea;
+      border: 1px solid #4a463f;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn:hover { background: #3f3c37; }
+    .btn-accent { background: var(--accent); border-color: #a82828; color: #fff; }
+    .btn-accent:hover { background: #a12323; }
+
+    /* Indice pagine scorrevole */
+    .page-tabs {
+      display: flex;
+      overflow-x: auto;
+      background: #22201d;
+      padding: 6px 10px;
+      gap: 6px;
+      scrollbar-width: none;
+      border-bottom: 1px solid #3a3732;
+    }
+    .page-tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex: 0 0 auto;
+      background: transparent;
+      color: #c7c1b5;
+      border: 1px solid transparent;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--paper);
+      color: var(--ink);
+      border-color: var(--paper);
+    }
+
+    /* Contenitore pagina quotidiano */
+    .stage {
+      padding: 14px 10px 76px 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .newspaper-page {
+      width: 100%;
+      max-width: 900px;
+      background: var(--paper);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      padding: 18px 18px 22px 18px;
+      border: 1px solid #d5cebe;
+      display: none;
+      flex-direction: column;
+    }
+
+    .newspaper-page.active {
+      display: flex;
+    }
+
+    @media (min-width: 768px) {
+      .newspaper-page {
+        height: 1120px;
+        padding: 26px 32px;
+        overflow: hidden;
+      }
+      .page-body {
+        flex: 1;
+        overflow: hidden;
+      }
+    }
+
+    /* Testata Prima Pagina */
+    .masthead {
+      text-align: center;
+      border-bottom: 3px double var(--rule);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .masthead-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--ink-soft);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 4px 0;
+      margin-bottom: 8px;
+    }
+
+    .masthead h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: clamp(34px, 7vw, 62px);
+      margin: 0;
+      line-height: 0.95;
+      letter-spacing: -1px;
+      text-transform: uppercase;
+    }
+
+    .masthead-sub {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 6px;
+    }
+
+    /* Intestazione pagine interne */
+    .inner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--rule);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--accent);
+    }
+
+    .paper-mini-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .page-num {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Tipografia articoli */
+    h2.headline-main {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: clamp(24px, 4.5vw, 36px);
+      line-height: 1.12;
+      margin: 0 0 8px 0;
+    }
+
+    h3.headline-sub {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: clamp(18px, 3vw, 22px);
+      line-height: 1.2;
+      margin: 0 0 6px 0;
+    }
+
+    .deck {
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--ink-soft);
+      font-style: italic;
+      margin: 0 0 12px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule-light);
+    }
+
+    .byline {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .article-text p {
+      margin: 0 0 10px 0;
+      line-height: 1.52;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    .dropcap::first-letter {
+      float: left;
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 3.1em;
+      line-height: 0.82;
+      padding-right: 7px;
+      padding-top: 3px;
+      color: var(--accent);
+    }
+
+    /* Griglie e colonne */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; gap: 18px; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .col-divider {
+        border-right: 1px solid var(--rule-light);
+        padding-right: 16px;
+      }
+    }
+
+    .box {
+      background: var(--paper-dark);
+      border: 1px solid var(--rule-light);
+      border-top: 3px solid var(--rule);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .box-accent {
+      border-top-color: var(--accent);
+    }
+
+    .box h4 {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 0 0 6px 0;
+      color: var(--accent);
+    }
+
+    .teaser-card {
+      border-top: 1px solid var(--rule);
+      padding-top: 8px;
+      cursor: pointer;
+    }
+    .teaser-card:hover h4 { color: var(--accent); }
+    .teaser-tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      letter-spacing: 0.6px;
+    }
+    .teaser-card h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      margin: 2px 0 4px 0;
+    }
+    .teaser-card p {
+      font-size: 13px;
+      line-height: 1.38;
+      margin: 0;
+      color: var(--ink-soft);
+    }
+
+    /* Tabelle compatte */
+    table.news-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    table.news-table th {
+      text-align: left;
+      border-bottom: 2px solid var(--rule);
+      padding: 4px 5px;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    table.news-table td {
+      border-bottom: 1px solid var(--rule-light);
+      padding: 4px 5px;
+      vertical-align: top;
+    }
+
+    .sport-block {
+      border-bottom: 1px solid var(--rule-light);
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      line-height: 1.38;
+    }
+    .sport-block strong.disc {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    .event-item {
+      border-bottom: 1px solid var(--rule-light);
+      padding: 6px 0;
+      font-size: 13px;
+      line-height: 1.38;
+    }
+    .event-badge {
+      display: inline-block;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 2px;
+      margin-right: 5px;
+    }
+
+    .horoscope-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    @media (min-width: 600px) {
+      .horoscope-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .sign-card {
+      background: var(--paper-dark);
+      padding: 6px 8px;
+      border-left: 3px solid var(--accent);
+    }
+    .sign-card strong {
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      text-transform: uppercase;
+    }
+
+    .chart-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      line-height: 1.38;
+    }
+    .chart-list li { margin-bottom: 3px; }
+
+    /* Barra navigazione inferiore mobile */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-top: 1px solid #3a3732;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      z-index: 100;
+    }
+
+    /* Modale AI */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--paper);
+      color: var(--ink);
+      max-width: 460px;
+      width: 100%;
+      border-radius: 10px;
+      padding: 18px;
+      border-top: 4px solid var(--accent);
+      font-family: 'Inter', sans-serif;
+    }
+    .modal h3 { margin: 0 0 8px 0; font-family: 'Playfair Display', serif; font-size: 22px; }
+    .modal p { font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+    .modal input, .modal textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0 12px 0;
+      border: 1px solid #bfb8a8;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+    }
+    .status-msg { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 6px; }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar, .page-tabs, .bottom-nav, .modal-backdrop { display: none !important; }
+      .stage { padding: 0; display: block; }
+      .newspaper-page {
+        display: flex !important;
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+        height: 282mm;
+        page-break-after: always;
+        padding: 10mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="toolbar">
+    <div class="brand-mini">CLARK TODAY <span>Live 06/12/2026</span></div>
+    <div class="toolbar-actions">
+      <button class="btn" onclick="window.print()">Stampa / PDF</button>
+      <button class="btn btn-accent" onclick="openModal()">Aggiorna con AI Live</button>
+    </div>
+  </header>
+
+  <nav class="page-tabs" id="pageTabs"></nav>
+
+  <main class="stage" id="paperContainer"></main>
+
+  <footer class="bottom-nav">
+    <button class="btn" id="prevBtn" onclick="changePage(-1)">← Prec.</button>
+    <span id="pageIndicator">Pagina 1 di 11</span>
+    <button class="btn" id="nextBtn" onclick="changePage(1)">Succ. →</button>
+  </footer>
+
+  <!-- Modale Generazione Live con Google Search Grounding -->
+  <div class="modal-backdrop" id="aiModal">
+    <div class="modal">
+      <h3>Genera Edizione Aggiornata</h3>
+      <p>Inserisci la tua <strong>Gemini API Key</strong> gratuita (Google AI Studio). L'app attiverà automaticamente <strong>Google Search live</strong> per recuperare notizie, risultati sportivi, eventi e classifiche reali del giorno.</p>
+      <label style="font-size:12px;font-weight:700;">Gemini API Key</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      <label style="font-size:12px;font-weight:700;">Data edizione (default: oggi)</label>
+      <input type="text" id="dateInput" />
+      <label style="font-size:12px;font-weight:700;">Focus extra opzionale</label>
+      <textarea id="focusInput" rows="2" placeholder="Es. Approfondisci la Serie A, gli eventi a Trezzano sul Naviglio o il mercato dei metalli..."></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" onclick="closeModal()">Chiudi</button>
+        <button class="btn btn-accent" id="generateBtn" onclick="generateLiveEdition()">Genera ora con Search</button>
+      </div>
+      <div class="status-msg" id="aiStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "clark_today_edition_2026_12_06";
+    const API_KEY_STORAGE = "clark_today_gemini_key";
+
+    const DEFAULT_EDITION = {
+      dateString: "Domenica 6 Dicembre 2026",
+      editionNumber: "Anno I — N. 340",
+      price: "Edizione Digitale Quotidiana",
+      frontPage: {
+        kicker: "L'APERTURA DEL GIORNO • MANOVRA, POLITICA E SCENARI",
+        headline: "Scontro politico dopo Atreju: maggioranza blinda i conti, opposizioni in piazza sulla sanità",
+        deck: "Dal palco del Circo Massimo Meloni rivendica stabilità e crescita; il centrosinistra attacca sui fondi al Servizio Sanitario Nazionale mentre i mercati riflettono sulla transizione energetica.",
+        leadSummary: "La domenica politica si apre sotto il segno della polarizzazione. Dopo l'intervento della premier Giorgia Meloni alla kermesse di Atreju, le forze di opposizione replicano contestando le scelte della legge di bilancio e affiancando le mobilitazioni di medici e infermieri. Sullo sfondo resta aperto il nodo dei costi energetici e della competitività industriale italiana, mentre sul fronte internazionale si aggrava l'escalation tra Mosca e Kiev con i nuovi raid su Zaporizhzhia.",
+        teasers: [
+          { page: 2, section: "Politica", title: "Legge di bilancio e sanità: il confronto tra governo e opposizione", text: "Posizioni dei partiti, nodi delle risorse e analisi oggettiva sulla tenuta dei conti pubblici." },
+          { page: 3, section: "Geopolitica", title: "Ucraina, nuova notte di raid: colpita Zaporizhzhia, droni su Redkino", text: "Radici storiche del conflitto, equilibrio militare e prospettive diplomatiche per l'inverno." },
+          { page: 4, section: "Cronaca Nera", title: "Delitto di Garlasco, svolta nell'inchiesta bis: perquisito il RIS di Parma", text: "Indagati un ufficiale dei carabinieri e l'ex comandante Garofano sulle analisi del 2007." },
+          { page: 5, section: "Economia", title: "Oro e argento tornano beni rifugio mentre il comparto crypto corregge", text: "L'oro supera i 3.720 dollari l'oncia: cosa spinge i flussi e perché resta un asset strategico." },
+          { page: 6, section: "Sport • Risultati", title: "Frosinone-Inter 4-4, Napoli battuto dal Lecce; pole di Hadjar ad Abu Dhabi", text: "Tutti i risultati di sabato 5 dicembre tra Serie A, LBA, F1, sci alpino e biathlon." },
+          { page: 7, section: "Sport in TV", title: "Domenica di fuoco: GP Abu Dhabi alle 14, Milan-Parma alle 20:45", text: "La guida completa agli eventi di oggi con orari e canali TV (fonte Simonesalvador.it)." },
+          { page: 8, section: "Eventi Milano", title: "Artigiano in Fiera a Rho, Musei Gratis e concerti Candlelight", text: "Tutti gli appuntamenti di domenica 6 dicembre tra Milano e hinterland." },
+          { page: 9, section: "Eventi Calabria", title: "Teatro a Catanzaro, luminarie a Oppido Mamertina e Praia Straordinaria", text: "Spettacoli, accensioni natalizie e sagre nella domenica calabrese." },
+          { page: 10, section: "Almanacco", title: "San Nicola, meteo freddo al Nord e instabile sullo Ionio, Oroscopo", text: "Le stelle di domenica 6 dicembre e le previsioni su Lombardia e Calabria." },
+          { page: 11, section: "Musica", title: "Sfera Ebbasta monopolizza la Top 10 FIMI con 'Purosangue'", text: "La classifica dei singoli della settimana 49 e le Top 10 di 10, 20 e 30 anni fa." }
+        ]
+      },
+      politics: {
+        headline: "Manovra, sanità e riforme: l'Italia al bivio tra rigore di bilancio e spesa sociale",
+        deck: "Dopo i messaggi dal palco di Atreju e le piazze dei camici bianchi, il Parlamento entra nella fase decisiva della sessione finanziaria.",
+        editorial: [
+          "Il fine settimana romano ha cristallizzato le due narrazioni che domineranno la chiusura dell'anno parlamentare. Da un lato, il governo rivendica la tenuta dei conti pubblici, la riduzione dello spread e la continuità dell'esecutivo come fattore di credibilità internazionale; dall'altro, le opposizioni e le sigle sindacali denunciano un sottofinanziamento strutturale della sanità pubblica e un potere d'acquisto ancora eroso dal caro-energia.",
+          "La partita tecnica si gioca su margini stretti: le regole fiscali europee impongono un percorso graduale di rientro del disavanzo, lasciando poco spazio a interventi espansivi non coperti. Ogni euro destinato al rinnovo dei contratti sanitari o al taglio del cuneo fiscale richiede tagli selettivi o nuove entrate, riaccendendo le tensioni interne tra le diverse sensibilità della maggioranza e offrendo alle opposizioni un terreno fertile per ricompattare il fronte.",
+          "In questo contesto, il vero banco di prova non riguarda soltanto gli annunci politici, ma la capacità amministrativa di trasformare gli stanziamenti in servizi misurabili: riduzione delle liste d'attesa, investimenti nella rete energetica e sostegno mirato ai redditi medio-bassi."
+        ],
+        positions: [
+          { side: "Centrodestra (Maggioranza)", stance: "Difende la linea della prudenza fiscale, sottolineando stabilità politica, tutela dell'occupazione e interventi selettivi su famiglie e imprese senza creare nuovo debito." },
+          { side: "Centrosinistra e Opposizioni", stance: "Contesta l'insufficienza delle risorse per il Servizio Sanitario Nazionale, chiede un salario minimo legale e critica l'assenza di una strategia industriale sulla transizione verde." }
+        ],
+        objectiveVerdict: "Valutazione oggettiva: la stabilità macroeconomica rappresenta un asset reale per ridurre il costo del debito italiano, ma senza riforme strutturali sulla produttività e sull'efficienza della spesa sanitaria il rischio è una crescita troppo lenta per assorbire le disuguaglianze sociali."
+      },
+      geopolitics: {
+        headline: "Ucraina, inverno di logoramento: raid su Zaporizhzhia e attacchi alle infrastrutture energetiche",
+        deck: "Mentre il Cremlino chiude al dialogo con i leader europei, il conflitto entra in una nuova fase di pressione reciproca sulle retrovie.",
+        editorial: [
+          "Le ultime ventiquattro ore confermano che la guerra in Ucraina si sta combattendo sempre più sulla tenuta delle infrastrutture critiche e delle retrovie logistiche. I nuovi bombardamenti russi su Zaporizhzhia hanno colpito aree residenziali provocando decine di feriti, mentre nella notte droni e missili ucraini hanno preso di mira l'impianto chimico di Redkino, nell'oblast di Tver, snodo strategico per la produzione di carburanti speciali.",
+          "Per comprendere l'impasse attuale occorre risalire alla frattura apertasi dopo il 2014 con l'annessione della Crimea e degenerata nell'invasione su larga scala del febbraio 2022. Da quasi cinque anni il conflitto ha ridisegnato l'architettura di sicurezza europea, spingendo l'Unione Europea a rafforzare la difesa comune e ridefinendo le rotte energetiche globali.",
+          "Sul piano diplomatico, le dichiarazioni di Mosca che definiscono 'inutili' i colloqui con gli europei segnalano la volontà russa di negoziare direttamente con Washington da una posizione di forza sul terreno, mentre Kiev punta a mantenere alta la pressione militare per non subire un congelamento sfavorevole del fronte."
+        ],
+        historicalContext: "Dal 2014 al 2026: dodici anni di crisi nel cuore dell'Europa orientale hanno trasformato una disputa territoriale in un confronto sistemico tra modelli di sicurezza e catene di approvvigionamento.",
+        futureOutlook: "Prospettive future: nei prossimi mesi il fattore decisivo sarà la tenuta delle reti elettriche ucraine durante l'inverno e l'eventuale avvio di un tavolo negoziale mediato dagli Stati Uniti nella primavera 2027."
+      },
+      crime: {
+        headline: "Delitto di Garlasco, terremoto nell'inchiesta bis: perquisito il RIS di Parma",
+        deck: "A diciannove anni dall'omicidio di Chiara Poggi, la Procura di Pavia indaga per false dichiarazioni un ufficiale in servizio e l'ex generale Luciano Garofano.",
+        editorial: [
+          "Il caso di Garlasco torna prepotentemente al centro della cronaca giudiziaria italiana con un risvolto investigativo senza precedenti. I carabinieri del Nucleo investigativo di Milano e del Racis di Roma hanno eseguito perquisizioni negli uffici della sezione di Biologia del RIS di Parma e nell'abitazione del tenente colonnello Alberto Marino, indagato dalla Procura di Pavia per false dichiarazioni ai pubblici ministeri.",
+          "Nel registro degli indagati risulta iscritto anche l'ex comandante del RIS, il generale in congedo Luciano Garofano, che si è dichiarato sereno e pronto a chiarire la propria posizione. Gli accertamenti riguardano le attività tecniche svolte nel 2007 sui reperti biologici raccolti nella villetta di via Pascoli, dove il 13 agosto di quell'anno fu uccisa la ventiseienne Chiara Poggi.",
+          "La vicenda riapre interrogativi delicatissimi sul rapporto tra prova scientifica e processo penale, in un caso che ha già attraversato cinque gradi di giudizio fino alla condanna definitiva a 16 anni inflitta nel 2015 ad Alberto Stasi."
+        ],
+        timeline: [
+          "13 agosto 2007: Chiara Poggi viene trovata senza vita nella casa di famiglia a Garlasco (Pavia).",
+          "2015: Condanna definitiva in Cassazione a 16 anni di reclusione per Alberto Stasi.",
+          "Dicembre 2026: Nuova inchiesta della Procura di Pavia con Andrea Sempio indagato e accertamenti sulle perizie biologiche del 2007."
+        ],
+        judicialStatus: "Situazione giudiziaria e azioni future: i magistrati pavesi stanno vagliando l'eventuale omissione o alterazione di elementi tecnici nelle prime analisi di laboratorio; parallelamente, la difesa di Stasi attende gli esiti degli accertamenti per sostenere l'istanza di revisione."
+      },
+      economy: {
+        headline: "Oro e argento tornano al centro dei portafogli: il rally dei metalli preziosi nella tempesta crypto",
+        deck: "Mentre Bitcoin scivola sotto quota 53.000 dollari tra liquidazioni miliardarie, i metalli fisici riaffermano il proprio ruolo di copertura reale.",
+        editorial: [
+          "Nelle ultime sedute i mercati finanziari hanno offerto una dimostrazione plastica della differenza tra asset speculativi ad alta volatilità e riserve di valore storiche. Mentre il comparto delle criptovalute ha subito una brusca correzione — con Bitcoin in calo di oltre il 10% verso area 52.000 dollari e oltre due miliardi di dollari di posizioni liquidate in ventiquattro ore — oro e argento hanno registrato un deciso rimbalzo.",
+          "L'oro spot si è riportato sopra i 3.720 dollari l'oncia e l'argento ha guadagnato circa il 3% risalendo verso i 46 dollari, dopo aver attraversato nel corso del 2026 un ciclo estremamente volatile dai massimi primaverili fino ai minimi di fine novembre. A riaccendere l'interesse degli investitori istituzionali e retail contribuiscono tre fattori: le tensioni geopolitiche persistenti, il timore di nuove vulnerabilità tecnologiche sugli asset digitali e la ricerca di strumenti privi di rischio di controparte.",
+          "Per l'investitore orientato al medio-lungo periodo, l'inserimento graduale di oro e argento tramite strumenti liquidi (ETC fisici o piani di accumulo) non serve a inseguire rendimenti speculativi immediati, bensì a stabilizzare il portafoglio nei momenti in cui azioni e asset digitali subiscono vendite simultanee."
+        ],
+        metrics: [
+          { label: "Oro Spot", value: "~3.724 $/oz", delta: "+1,8% seduta" },
+          { label: "Argento Spot", value: "~45,9 $/oz", delta: "+3,0% seduta" },
+          { label: "Bitcoin (BTC)", value: "~52.000 $", delta: "-10,5% correz." }
+        ],
+        investmentThesis: "Perché è un'opportunità: dopo il ritracciamento autunnale dell'argento e il consolidamento dell'oro, i metalli preziosi offrono oggi un punto d'ingresso più equilibrato come polizza assicurativa contro shock geopolitici e valutari."
+      },
+      sportResults: {
+        dateRef: "Risultati di Sabato 5 Dicembre 2026",
+        disciplines: [
+          { name: "Calcio Maschile (Serie A - 14ª g.)", detail: "Frosinone-Inter 4-4 (folle rimonta nerazzurra nel recupero); Napoli-Lecce 0-1; Monza-Como 2-0 (venerdì Bologna-Roma 1-0). Classifica: Lazio 35, Roma 33, Inter 33, Milan 30." },
+          { name: "Basket Maschile (LBA - 10ª g.)", detail: "Nell'anticipo del sabato netta vittoria dell'Umana Reyer Venezia sulla Bertram Derthona Tortona per 92-73 al Taliercio. In A2 successi esterni per Fortitudo Bologna e Urania Milano." },
+          { name: "Formula 1 (GP Abu Dhabi)", detail: "Qualifiche a Yas Marina: prima pole in carriera per Isack Hadjar (Red Bull) davanti a Kimi Antonelli e George Russell. Verstappen 4°, Piastri 5°, Hamilton 6°, Norris 7°, Leclerc 8°." },
+          { name: "Sci Alpino (CdM Beaver Creek)", detail: "Nel SuperG maschile sulla Birds of Prey trionfo dell'austriaco Raphael Haaser; gara opaca per gli azzurri con Giovanni Franzoni lontano dal podio." },
+          { name: "Biathlon (CdM Hochfilzen)", detail: "Inseguimento maschile: vittoria del francese Eric Perrot davanti al norvegese Sturla Laegreid (+22.7) e all'americano Campbell Wright (+28.4), leader di Coppa. Ottimo 14° Nicola Romanin." },
+          { name: "Nuoto (Mondiali Vasca Corta)", detail: "Penultima giornata di finali con l'Italia protagonista nelle staffette veloci e nei misti in vista della chiusura odierna della rassegna iridata." },
+          { name: "Tennis, Ciclismo, MotoGP e Atletica", detail: "Tennis: Jannik Sinner mostra le prime immagini dopo l'intervento al ginocchio. Ciclismo e MotoGP in pausa invernale tra ritiri pre-stagionali e test aerodinamici; atletica impegnata nei cross europei." }
+        ]
+      },
+      sportTv: {
+        sourceNote: "Palinsesto selezionato da Simonesalvador.it — Domenica 6 Dicembre 2026",
+        events: [
+          { time: "12:30", sport: "Calcio • Serie A", event: "Genoa - Torino (14ª giornata)", channel: "DAZN / Zona DAZN" },
+          { time: "14:00", sport: "Formula 1", event: "GP Abu Dhabi — Gara (Yas Marina)", channel: "Sky Sport F1 / NOW (diff. TV8)" },
+          { time: "15:00", sport: "Calcio • Serie A", event: "Lazio - Atalanta (Stadio Olimpico)", channel: "DAZN / Zona DAZN" },
+          { time: "16:00", sport: "Basket • LBA", event: "Acqua S.Bernardo Cantù - Pall. Varese", channel: "Sky Sport Basket / DAZN" },
+          { time: "18:00", sport: "Calcio • Serie A", event: "Juventus - Udinese (Allianz Stadium)", channel: "DAZN / Sky Sport Calcio" },
+          { time: "18:30", sport: "Nuoto", event: "Mondiali Vasca Corta — Finali ultima giornata", channel: "Rai Sport HD / RaiPlay" },
+          { time: "20:45", sport: "Calcio • Serie A", event: "Milan - Parma (San Siro)", channel: "DAZN / Zona DAZN" },
+          { time: "22:00", sport: "Tennis & Sci", event: "United Cup / Sci di Fondo Coppa del Mondo", channel: "SuperTennis / Rai Sport" }
+        ]
+      },
+      eventsMilan: {
+        area: "Milano e Hinterland • Domenica 6 Dicembre 2026",
+        items: [
+          { type: "Fiera", title: "Artigiano in Fiera 2026 — Fieramilano Rho", detail: "Dalle 10:00 alle 22:30 (ingresso gratuito con pass): padiglioni internazionali, degustazioni e giornata clou nell'Area Calabria (Pad. 6) con chef Alessandro Borghese e concerto di Mimmo Cavallaro alle 19:00." },
+          { type: "Cultura", title: "Domenica al Museo — Musei Civici e Statali Gratis", detail: "Ingresso gratuito per tutta la giornata al Castello Sforzesco, Museo del Novecento, Pinacoteca di Brera (su prenotazione) e Gallerie d'Italia." },
+          { type: "Mercato", title: "Wunder Mrkt & Fiera degli Oh Bej!", detail: "Artigianato indipendente, vintage, design e street food tra lo Spirit de Milan (Bovisa) e l'area del Castello Sforzesco nel primo weekend del ponte di Sant'Ambrogio." },
+          { type: "Concerto", title: "Candlelight: Tributo a Queen & Beatles e Colonne Sonore", detail: "Spazio Filippetti (ore 17:30 musiche de Il Signore degli Anelli) e Casa Cardinale Schuster (ore 19:15 Queen & Beatles; ore 21:00 Hans Zimmer) a lume di candela." },
+          { type: "Natale", title: "Villaggio delle Meraviglie ai Giardini Indro Montanelli", detail: "Pista di pattinaggio su ghiaccio, Casa di Babbo Natale e animazioni per famiglie a Porta Venezia per tutta la domenica." }
+        ]
+      },
+      eventsCalabria: {
+        area: "Calabria • Domenica 6 Dicembre 2026",
+        items: [
+          { type: "Teatro", title: "'Natale in Casa Cupiello' — Teatro Politeama, Catanzaro", detail: "Ore 18:00: l'intramontabile capolavoro di Eduardo De Filippo nella celebre versione per attore e pupazzi interpretata da Luca Saccoia con la regia di Lello Serao." },
+          { type: "Festa", title: "'La Luce del Dono' — Oppido Mamertina (RC)", detail: "Ore 18:30 in Piazza Regina Margherita: accensione ufficiale dell'albero e delle luminarie con il Coro Polifonico Maria SS. Annunziata e l'Orchestra Giovanile di Fiati." },
+          { type: "Spettacolo", title: "Premio Praia Straordinaria con Ermal Meta — Praia a Mare (CS)", detail: "Escursioni sull'Isola di Dino nel pomeriggio e cerimonia serale di consegna del premio con la partecipazione del cantautore Ermal Meta." },
+          { type: "Teatro", title: "'Gin Game' con Giuseppe Pambieri e Pamela Villoresi — Soverato (CZ)", detail: "Appuntamento serale al Teatro del Grillo con il celebre testo teatrale di Donald L. Coburn." },
+          { type: "Sagre & Borghi", title: "Calabria Wine Expo (Villa San Giovanni) e Mercatini a Sangineto", detail: "Degustazioni enologiche all'Altafiumara Resort, mercatini natalizi al Castello del Principe di Sangineto e 'Il Racconto di Natale' al Teatro Comunale di Vibo Valentia (ore 16:00)." }
+        ]
+      },
+      almanac: {
+        saint: {
+          name: "San Nicola di Bari (Vescovo di Mira)",
+          description: "Protettore dei bambini, dei marinai, dei commercianti e delle ragazze da marito. Figura storica del IV secolo che ha dato origine alla tradizione di Santa Claus."
+        },
+        weather: {
+          lombardy: "Lombardia: campo di alta pressione con cielo sereno o poco nuvoloso sui rilievi, ma nebbie persistenti sulla pianura padana e lungo il Naviglio. Gelate notturne; massime intorno a 6–7°C a Milano.",
+          calabria: "Calabria: flusso nord-orientale con tempo soleggiato sul Tirreno ma maggiore instabilità sui settori ionici e sul Reggino con piogge sparse. Mare Ionio molto mosso; massime tra 11°C e 15°C."
+        },
+        horoscope: [
+          { sign: "Ariete", text: "Domenica di recupero energetico: evitate discussioni inutili in famiglia e rimandate a lunedì le decisioni pratiche." },
+          { sign: "Toro", text: "Luna favorevole per gli affetti e la casa. Ottimo momento per organizzare le prossime festività con concretezza." },
+          { sign: "Gemelli", text: "Qualche piccolo contrattempo negli spostamenti mattutini, ma il pomeriggio regala incontri stimolanti." },
+          { sign: "Cancro", text: "Sensibilità in primo piano: dedicate tempo a chi vi sta vicino e concedetevi una pausa rigenerante." },
+          { sign: "Leone", text: "Giornata brillante per la vita sociale e le iniziative culturali; una notizia positiva riaccende l'entusiasmo." },
+          { sign: "Vergine", text: "Precisione e ordine vi aiutano a sistemare questioni rimaste in sospeso; serata rilassante." },
+          { sign: "Bilancia", text: "Buon equilibrio tra impegni familiari e tempo libero; favorevoli gli spostamenti fuori porta." },
+          { sign: "Scorpione", text: "Intuito acuto nelle relazioni: saprete cogliere al volo il momento giusto per chiarire un malinteso." },
+          { sign: "Sagittario", text: "Sole nel segno che porta vitalità e voglia di novità; giornata ideale per progetti di viaggio." },
+          { sign: "Capricorno", text: "Riflessione costruttiva sui programmi di fine anno; non trascurate il riposo fisico." },
+          { sign: "Acquario", text: "Creatività e amicizie al centro della domenica: accogliete un invito last-minute." },
+          { sign: "Pesci", text: "Atmosfera serena e ispirata; piccolo colpo di fortuna o soddisfazione personale in serata." }
+        ]
+      },
+      music: {
+        currentLabel: "Top 10 Singoli Italia (FIMI Week 49 • Dicembre 2026)",
+        currentTop10: [
+          "1. Victory Lap — Sfera Ebbasta, Shiva & Geolier",
+          "2. 800 CV — Sfera Ebbasta",
+          "3. Purosangue — Sfera Ebbasta",
+          "4. Non guardarmi così — Sfera Ebbasta",
+          "5. All I Want for Christmas Is You — Mariah Carey",
+          "6. Moonlight — Sfera Ebbasta feat. Tony Boy",
+          "7. Account — Sfera Ebbasta",
+          "8. Lontano — Sfera Ebbasta",
+          "9. Last Christmas — Wham!",
+          "10. Eri solo da incontrare — Alfa"
+        ],
+        decades: [
+          {
+            year: "10 Anni Fa (Dicembre 2016)",
+            songs: [
+              "1. Cheap Thrills — Sia feat. Sean Paul",
+              "2. Faded — Alan Walker",
+              "3. Sofia — Álvaro Soler",
+              "4. Hymn for the Weekend — Coldplay",
+              "5. Vorrei ma non posto — J-Ax & Fedez",
+              "6. Duele el corazón — Enrique Iglesias",
+              "7. I Took a Pill in Ibiza — Mike Posner",
+              "8. One Dance — Drake feat. Wizkid & Kyla",
+              "9. 7 Years — Lukas Graham",
+              "10. Andiamo a comandare — Fabio Rovazzi"
+            ]
+          },
+          {
+            year: "20 Anni Fa (Dicembre 2006)",
+            songs: [
+              "1. One — Mary J. Blige feat. U2",
+              "2. Hips Don't Lie — Shakira feat. Wyclef Jean",
+              "3. Crazy — Gnarls Barkley",
+              "4. Sei nell'anima — Gianna Nannini",
+              "5. Mas que nada — Sérgio Mendes & Black Eyed Peas",
+              "6. I Don't Feel Like Dancin' — Scissor Sisters",
+              "7. Gli ostacoli del cuore — Elisa & Ligabue",
+              "8. Sorry — Madonna",
+              "9. Svegliarsi la mattina — Zero Assoluto",
+              "10. World, Hold On — Bob Sinclar"
+            ]
+          },
+          {
+            year: "30 Anni Fa (Dicembre 1996)",
+            songs: [
+              "1. Wannabe — Spice Girls",
+              "2. Children — Robert Miles",
+              "3. Macarena — Los del Río",
+              "4. Born Slippy — Underworld",
+              "5. La terra dei cachi — Elio e le Storie Tese",
+              "6. Killing Me Softly — Fugees",
+              "7. Un-Break My Heart — Toni Braxton",
+              "8. Strani amori / Incancellabile — Laura Pausini",
+              "9. Lemon Tree — Fool's Garden",
+              "10. Gli anni — 883"
+            ]
+          }
+        ]
+      }
+    };
+
+    const PAGE_NAMES = [
+      "1. Prima Pagina",
+      "2. Politica",
+      "3. Geopolitica",
+      "4. Cronaca Nera",
+      "5. Economia",
+      "6. Sport Risultati",
+      "7. Sport in TV",
+      "8. Eventi Milano",
+      "9. Eventi Calabria",
+      "10. Almanacco",
+      "11. Musica"
+    ];
+
+    let currentPage = 0;
+    let edition = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_EDITION;
+
+    function esc(str) {
+      if (!str) return "";
+      const div = document.createElement("div");
+      div.textContent = String(str);
+      return div.innerHTML;
+    }
+
+    function renderNewspaper(data) {
+      const container = document.getElementById("paperContainer");
+      const tabs = document.getElementById("pageTabs");
+      tabs.innerHTML = "";
+
+      PAGE_NAMES.forEach((name, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (idx === currentPage ? " active" : "");
+        btn.textContent = name;
+        btn.onclick = () => goToPage(idx);
+        tabs.appendChild(btn);
+      });
+
+      const fp = data.frontPage;
+      const pol = data.politics;
+      const geo = data.geopolitics;
+      const cri = data.crime;
+      const eco = data.economy;
+      const spr = data.sportResults;
+      const spt = data.sportTv;
+      const evm = data.eventsMilan;
+      const evc = data.eventsCalabria;
+      const alm = data.almanac;
+      const mus = data.music;
+
+      container.innerHTML = `
+        <!-- PAGINA 1: PRIMA PAGINA -->
+        <section class="newspaper-page ${currentPage === 0 ? 'active' : ''}" data-page="0">
+          <div class="masthead">
+            <div class="masthead-meta">
+              <span>${esc(data.editionNumber)}</span>
+              <span>${esc(data.dateString)}</span>
+              <span>${esc(data.price)}</span>
+            </div>
+            <h1>CLARK TODAY</h1>
+            <div class="masthead-sub">Quotidiano Indipendente di Informazione, Analisi, Sport e Territorio</div>
+          </div>
+          <div class="page-body">
+            <div class="byline">${esc(fp.kicker)}</div>
+            <h2 class="headline-main">${esc(fp.headline)}</h2>
+            <p class="deck">${esc(fp.deck)}</p>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="article-text col-divider">
+                <p class="dropcap">${esc(fp.leadSummary)}</p>
+                <p style="font-family:'Inter',sans-serif;font-size:12px;color:var(--accent);font-weight:700;cursor:pointer;" onclick="goToPage(1)">→ Continua l'editoriale completo a Pagina 2</p>
+              </div>
+              <div>
+                ${fp.teasers.slice(0, 3).map(t => `
+                  <div class="teaser-card" style="margin-bottom:10px;" onclick="goToPage(${t.page - 1})">
+                    <div class="teaser-tag">Pag. ${t.page} • ${esc(t.section)}</div>
+                    <h4>${esc(t.title)}</h4>
+                    <p>${esc(t.text)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div class="grid-3">
+              ${fp.teasers.slice(3).map(t => `
+                <div class="teaser-card" onclick="goToPage(${t.page - 1})">
+                  <div class="teaser-tag">Pag. ${t.page} • ${esc(t.section)}</div>
+                  <h4>${esc(t.title)}</h4>
+                  <p>${esc(t.text)}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGINA 2: POLITICA -->
+        <section class="newspaper-page ${currentPage === 1 ? 'active' : ''}" data-page="1">
+          <div class="inner-header">
+            <span class="section-kicker">Politica Italiana</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 2</span>
+          </div>
+          <div class="page-body">
+            <h2 class="headline-main">${esc(pol.headline)}</h2>
+            <p class="deck">${esc(pol.deck)}</p>
+            <div class="grid-2">
+              <div class="article-text col-divider">
+                <div class="byline">L'Editoriale Politico</div>
+                ${pol.editorial.map((p, i) => `<p class="${i === 0 ? 'dropcap' : ''}">${esc(p)}</p>`).join("")}
+              </div>
+              <div>
+                <div class="byline">Le Posizioni degli Schieramenti</div>
+                ${pol.positions.map(pos => `
+                  <div class="box">
+                    <h4>${esc(pos.side)}</h4>
+                    <p style="margin:0;font-size:13.5px;line-height:1.45;">${esc(pos.stance)}</p>
+                  </div>
+                `).join("")}
+                <div class="box box-accent">
+                  <h4>Sintesi & Valutazione Oggettiva</h4>
+                  <p style="margin:0;font-size:13.5px;line-height:1.48;font-weight:600;">${esc(pol.objectiveVerdict)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGINA 3: GEOPOLITICA -->
+        <section class="newspaper-page ${currentPage === 2 ? 'active' : ''}" data-page="2">
+          <div class="inner-header">
+            <span class="section-kicker">Geopolitica Internazionale</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 3</span>
+          </div>
+          <div class="page-body">
+            <h2 class="headline-main">${esc(geo.headline)}</h2>
+            <p class="deck">${esc(geo.deck)}</p>
+            <div class="grid-2">
+              <div class="article-text col-divider">
+                <div class="byline">Analisi Internazionale</div>
+                ${geo.editorial.map((p, i) => `<p class="${i === 0 ? 'dropcap' : ''}">${esc(p)}</p>`).join("")}
+              </div>
+              <div>
+                <div class="box">
+                  <h4>Radici Storiche del Dossier</h4>
+                  <p style="margin:0;font-size:13.5px;line-height:1.48;">${esc(geo.historicalContext)}</p>
+                </div>
+                <div class="box box-accent">
+                  <h4>Prospettive Future & Scenari</h4>
+                  <p style="margin:0;font-size:13.5px;line-height:1.48;">${esc(geo.futureOutlook)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGINA 4: CRONACA NERA -->
+        <section class="newspaper-page ${currentPage === 3 ? 'active' : ''}" data-page="3">
+          <div class="inner-header">
+            <span class="section-kicker">Cronaca Nera & Giustizia</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 4</span>
+          </div>
+          <div class="page-body">
+            <h2 class="headline-main">${esc(cri.headline)}</h2>
+            <p class="deck">${esc(cri.deck)}</p>
+            <div class="grid-2">
+              <div class="article-text col-divider">
+                <div class="byline">Approfondimento Giudiziario</div>
+                ${cri.editorial.map((p, i) => `<p class="${i === 0 ? 'dropcap' : ''}">${esc(p)}</p>`).join("")}
+              </div>
+              <div>
+                <div class="box">
+                  <h4>Cronologia Storica dei Fatti</h4>
+                  <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.45;">
+                    ${cri.timeline.map(item => `<li style="margin-bottom:6px;">${esc(item)}</li>`).join("")}
+                  </ul>
+                </div>
+                <div class="box box-accent">
+                  <h4>Stato dell'Inchiesta e Prossimi Passi</h4>
+                  <p style="margin:0;font-size:13.5px;line-height:1.48;">${esc(cri.judicialStatus)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGINA 5: ECONOMIA -->
+        <section class="newspaper-page ${currentPage === 4 ? 'active' : ''}" data-page="4">
+          <div class="inner-header">
+            <span class="section-kicker">Economia, Mercati & Asset</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 5</span>
+          </div>
+          <div class="page-body">
+            <h2 class="headline-main">${esc(eco.headline)}</h2>
+            <p class="deck">${esc(eco.deck)}</p>
+            <div class="grid-3" style="margin-bottom:12px;">
+              ${eco.metrics.map(m => `
+                <div class="box" style="margin:0;text-align:center;">
+                  <h4>${esc(m.label)}</h4>
+                  <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;">${esc(m.value)}</div>
+                  <div style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:var(--accent);">${esc(m.delta)}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="grid-2">
+              <div class="article-text col-divider">
+                <div class="byline">Evoluzione e Catalizzatori dell'Asset</div>
+                ${eco.editorial.slice(0, 2).map((p, i) => `<p class="${i === 0 ? 'dropcap' : ''}">${esc(p)}</p>`).join("")}
+              </div>
+              <div class="article-text">
+                ${eco.editorial.slice(2).map(p => `<p>${esc(p)}</p>`).join("")}
+                <div class="box box-accent" style="margin-top:10px;">
+                  <h4>Tesi di Investimento</h4>
+                  <p style="margin:0;font-size:13.5px;line-height:1.45;text-align:left;">${esc(eco.investmentThesis)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGINA 6: SPORT RISULTATI -->
+        <section class="newspaper-page ${currentPage === 5 ? 'active' : ''}" data-page="5">
+          <div class="inner-header">
+            <span class="section-kicker">Sport • Risultati & Classifiche</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 6</span>
+          </div>
+          <div class="page-body">
+            <h3 class="headline-sub">${esc(spr.dateRef)}</h3>
+            <p class="deck">Tutti i verdetti delle principali discipline nazionali e internazionali.</p>
+            <div>
+              ${spr.disciplines.map(d => `
+                <div class="sport-block">
+                  <strong class="disc">${esc(d.name)}:</strong> ${esc(d.detail)}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGINA 7: SPORT IN TV -->
+        <section class="newspaper-page ${currentPage === 6 ? 'active' : ''}" data-page="6">
+          <div class="inner-header">
+            <span class="section-kicker">Sport in TV & Streaming</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 7</span>
+          </div>
+          <div class="page-body">
+            <h3 class="headline-sub">Guida TV agli Eventi Sportivi di Oggi</h3>
+            <p class="deck">${esc(spt.sourceNote)}</p>
+            <table class="news-table">
+              <thead>
+                <tr>
+                  <th style="width:55px;">Ora</th>
+                  <th style="width:130px;">Disciplina</th>
+                  <th>Evento</th>
+                  <th style="width:165px;">TV / Piattaforma</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${spt.events.map(ev => `
+                  <tr>
+                    <td><strong>${esc(ev.time)}</strong></td>
+                    <td>${esc(ev.sport)}</td>
+                    <td>${esc(ev.event)}</td>
+                    <td style="color:var(--accent);font-weight:600;">${esc(ev.channel)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PAGINA 8: EVENTI MILANO -->
+        <section class="newspaper-page ${currentPage === 7 ? 'active' : ''}" data-page="7">
+          <div class="inner-header">
+            <span class="section-kicker">Agenda Milano & Hinterland</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 8</span>
+          </div>
+          <div class="page-body">
+            <h3 class="headline-sub">${esc(evm.area)}</h3>
+            <p class="deck">Fiere, mostre gratuite, concerti, mercatini e iniziative tra capoluogo e area metropolitana.</p>
+            <div>
+              ${evm.items.map(item => `
+                <div class="event-item">
+                  <div><span class="event-badge">${esc(item.type)}</span><strong>${esc(item.title)}</strong></div>
+                  <div style="color:var(--ink-soft);margin-top:2px;">${esc(item.detail)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGINA 9: EVENTI CALABRIA -->
+        <section class="newspaper-page ${currentPage === 8 ? 'active' : ''}" data-page="8">
+          <div class="inner-header">
+            <span class="section-kicker">Agenda Calabria</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 9</span>
+          </div>
+          <div class="page-body">
+            <h3 class="headline-sub">${esc(evc.area)}</h3>
+            <p class="deck">Spettacoli teatrali, luminarie natalizie, sagre ed eventi culturali nelle cinque province calabresi.</p>
+            <div>
+              ${evc.items.map(item => `
+                <div class="event-item">
+                  <div><span class="event-badge">${esc(item.type)}</span><strong>${esc(item.title)}</strong></div>
+                  <div style="color:var(--ink-soft);margin-top:2px;">${esc(item.detail)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGINA 10: OROSCOPO, METEO E SANTO -->
+        <section class="newspaper-page ${currentPage === 9 ? 'active' : ''}" data-page="9">
+          <div class="inner-header">
+            <span class="section-kicker">Almanacco, Meteo & Oroscopo</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 10</span>
+          </div>
+          <div class="page-body">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div class="box box-accent" style="margin:0;">
+                <h4>Santo del Giorno • ${esc(alm.saint.name)}</h4>
+                <p style="margin:0;font-size:12.5px;line-height:1.4;">${esc(alm.saint.description)}</p>
+              </div>
+              <div class="box" style="margin:0;">
+                <h4>Meteo Focus: Lombardia & Calabria</h4>
+                <p style="margin:0 0 4px 0;font-size:12px;line-height:1.35;">${esc(alm.weather.lombardy)}</p>
+                <p style="margin:0;font-size:12px;line-height:1.35;">${esc(alm.weather.calabria)}</p>
+              </div>
+            </div>
+            <div class="byline">Oroscopo del Giorno — Tutti i 12 Segni</div>
+            <div class="horoscope-grid">
+              ${alm.horoscope.map(h => `
+                <div class="sign-card">
+                  <strong>${esc(h.sign)}:</strong> ${esc(h.text)}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGINA 11: MUSICA E CLASSIFICHE -->
+        <section class="newspaper-page ${currentPage === 10 ? 'active' : ''}" data-page="10">
+          <div class="inner-header">
+            <span class="section-kicker">Musica & Classifiche Storiche</span>
+            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
+            <span class="page-num">Pagina 11</span>
+          </div>
+          <div class="page-body">
+            <div class="grid-2">
+              <div class="box box-accent" style="margin:0;">
+                <h4>${esc(mus.currentLabel)}</h4>
+                <ol class="chart-list" style="list-style:none;padding-left:0;">
+                  ${mus.currentTop10.map(s => `<li><strong>${esc(s)}</strong></li>`).join("")}
+                </ol>
+              </div>
+              <div>
+                ${mus.decades.map(dec => `
+                  <div class="box" style="margin-bottom:8px;padding:8px 10px;">
+                    <h4>${esc(dec.year)}</h4>
+                    <ol class="chart-list" style="list-style:none;padding-left:0;font-size:11.5px;">
+                      ${dec.songs.map(s => `<li>${esc(s)}</li>`).join("")}
+                    </ol>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      updateNavState();
+      autoFitActivePage();
+    }
+
+    function autoFitActivePage() {
+      if (window.innerWidth < 768) return;
+      const activePage = document.querySelector(".newspaper-page.active");
+      if (!activePage) return;
+      const body = activePage.querySelector(".page-body");
+      if (!body) return;
+
+      let scale = 1.0;
+      body.style.fontSize = "";
+      while (body.scrollHeight > body.clientHeight && scale > 0.72) {
+        scale -= 0.03;
+        body.style.fontSize = (scale * 100).toFixed(0) + "%";
+      }
+    }
+
+    function goToPage(index) {
+      if (index < 0 || index >= PAGE_NAMES.length) return;
+      currentPage = index;
+      renderNewspaper(edition);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function changePage(delta) {
+      goToPage(currentPage + delta);
+    }
+
+    function updateNavState() {
+      document.getElementById("pageIndicator").textContent = `Pagina ${currentPage + 1} di ${PAGE_NAMES.length}`;
+      document.getElementById("prevBtn").disabled = currentPage === 0;
+      document.getElementById("nextBtn").disabled = currentPage === PAGE_NAMES.length - 1;
+    }
+
+    // Swipe touch su smartphone
+    let touchStartX = 0;
+    document.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener("touchend", e => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 65) {
+        if (diff < 0 && currentPage < PAGE_NAMES.length - 1) changePage(1);
+        if (diff > 0 && currentPage > 0) changePage(-1);
+      }
+    }, { passive: true });
+
+    function openModal() {
+      document.getElementById("apiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+      const todayFormatted = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      document.getElementById("dateInput").value = todayFormatted.charAt(0).toUpperCase() + todayFormatted.slice(1);
+      document.getElementById("aiStatus").textContent = "";
+      document.getElementById("aiModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("aiModal").classList.remove("open");
+    }
+
+    async function generateLiveEdition() {
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      const targetDate = document.getElementById("dateInput").value.trim() || "Oggi";
+      const extraFocus = document.getElementById("focusInput").value.trim();
+      const statusEl = document.getElementById("aiStatus");
+      const btn = document.getElementById("generateBtn");
+
+      if (!apiKey) {
+        statusEl.textContent = "Inserisci una Gemini API Key valida.";
+        return;
+      }
+
+      localStorage.setItem(API_KEY_STORAGE, apiKey);
+      btn.disabled = true;
+      statusEl.textContent = "Ricerca notizie live su Google Search e impaginazione di Clark Today...";
+
+      const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Usa Google Search per recuperare ESCLUSIVAMENTE fatti, risultati sportivi, programmi TV (Simonesalvador.it), eventi a Milano/hinterland e in Calabria, meteo e classifiche musicali FIMI reali e aggiornati alla data: ${targetDate}. ${extraFocus ? "Focus aggiuntivo richiesto: " + extraFocus : ""}
+Restituisci SOLO un oggetto JSON valido (senza markdown \`\`\`json) con questa esatta struttura:
+{
+  "dateString": "${targetDate}",
+  "editionNumber": "Edizione Live",
+  "price": "Edizione Digitale Quotidiana",
+  "frontPage": { "kicker": "...", "headline": "...", "deck": "...", "leadSummary": "...", "teasers": [{"page":2,"section":"...","title":"...","text":"..."}] },
+  "politics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "positions": [{"side":"...","stance":"..."}], "objectiveVerdict": "..." },
+  "geopolitics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "historicalContext": "...", "futureOutlook": "..." },
+  "crime": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "timeline": ["...","...","..."], "judicialStatus": "..." },
+  "economy": { "headline": "...", "deck": "...", "metrics": [{"label":"...","value":"...","delta":"..."}], "editorial": ["...","...","..."], "investmentThesis": "..." },
+  "sportResults": { "dateRef": "...", "disciplines": [{"name":"...","detail":"..."}] },
+  "sportTv": { "sourceNote": "...", "events": [{"time":"...","sport":"...","event":"...","channel":"..."}] },
+  "eventsMilan": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },
+  "eventsCalabria": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },
+  "almanac": { "saint": {"name":"...","description":"..."}, "weather": {"lombardy":"...","calabria":"..."}, "horoscope": [{"sign":"...","text":"..."}] },
+  "music": { "currentLabel": "...", "currentTop10": ["1. ..."], "decades": [{"year":"10 Anni Fa","songs":["1. ..."]},{"year":"20 Anni Fa","songs":["1. ..."]},{"year":"30 Anni Fa","songs":["1. ..."]}] }
+}`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "Errore API Gemini");
+
+        const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error("Risposta non valida dal modello.");
+
+        const parsed = JSON.parse(jsonMatch[0]);
+        edition = parsed;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(edition));
+        renderNewspaper(edition);
+        closeModal();
+      } catch (err) {
+        statusEl.textContent = "Errore: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    window.addEventListener("resize", autoFitActivePage);
+    renderNewspaper(edition);
+  </script>
+</body>
+</html>
