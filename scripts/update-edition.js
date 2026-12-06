@@ -87,7 +87,74 @@ async function collectRssWithFallback(name, urls, limit = 6) {
   return "Nessun feed RSS disponibile al momento su fonte primaria o alternativa.";
 }
 
-async function collectHtmlWithFallback(name, urls, maxChars = 1600) {
+// Estrae righe con orario (HH:MM) o blocchi testuali utili per la programmazione sportiva TV
+function extractSportTvLines(htmlText, maxLines = 35) {
+  const cleaned = cleanText(htmlText);
+  const timeMatches = cleaned.match(/(?:^|\s)([01]?\d|2[0-3]):[0-5]\d\b[^0-9]{10,140}/g) || [];
+  const unique = [...new Set(timeMatches.map((s) => s.trim()))].slice(0, maxLines);
+  if (unique.length >= 5) {
+    return unique.join("\n");
+  }
+  return cleaned.slice(0, 1800);
+}
+
+async function collectSportTv() {
+  const urls = [
+    "https://guidatv.quotidiano.net/sport/oggi/",
+    "https://www.simonesalvador.it/"
+  ];
+
+  for (const url of urls) {
+    const raw = await fetchUrlSafe("Sport TV", url);
+    if (raw) {
+      const extracted = extractSportTvLines(raw, 35);
+      if (extracted.length > 100) {
+        console.log(`[Sport TV] Estratti dati da ${url}`);
+        return `[Fonte: ${url}]\n${extracted}`;
+      }
+    }
+  }
+  return "Palinsesto TV sportivo non accessibile automaticamente al momento.";
+}
+
+// Estrae righe o tabelle utili per le classifiche dei singoli
+function extractSinglesLines(htmlText, maxLines = 35) {
+  const rowMatches = htmlText.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  const rows = rowMatches
+    .map((tr) => cleanText(tr))
+    .filter((txt) => txt.length > 8 && txt.length < 180)
+    .slice(0, maxLines);
+
+  if (rows.length >= 5) {
+    return rows.join("\n");
+  }
+
+  return cleanText(htmlText).slice(0, 1800);
+}
+
+async function collectSinglesCharts() {
+  const sources = [
+    { name: "Billboard Italia Singoli", url: "https://charts.billboard.it/" },
+    { name: "Kworb iTunes Singoli Italia", url: "https://kworb.net/charts/itunes/it.html" },
+    { name: "Hit Parade Italia", url: "https://www.hitparadeitalia.it/" }
+  ];
+
+  const blocks = [];
+  for (const src of sources) {
+    const raw = await fetchUrlSafe(src.name, src.url);
+    if (raw) {
+      const snippet = extractSinglesLines(raw, 30);
+      if (snippet.length > 80) {
+        console.log(`[${src.name}] Estratti dati da ${src.url}`);
+        blocks.push(`[${src.name} — ${src.url}]\n${snippet}`);
+      }
+    }
+  }
+
+  return blocks.length > 0 ? blocks.join("\n\n") : "Classifiche singoli non disponibili al momento.";
+}
+
+async function collectHtmlWithFallback(name, urls, maxChars = 1500) {
   for (const url of urls) {
     const raw = await fetchUrlSafe(name, url);
     if (raw) {
@@ -105,7 +172,7 @@ async function collectWeatherWithFallback() {
   const ilMeteoText = await collectHtmlWithFallback("Meteo (iLMeteo)", [
     "https://www.ilmeteo.it/meteo/Milano",
     "https://www.ilmeteo.it/meteo/Reggio+Calabria"
-  ], 1000);
+  ], 900);
 
   const openMeteoRaw = await fetchUrlSafe(
     "Meteo Fallback (Open-Meteo)",
@@ -142,11 +209,11 @@ async function collectAllSources() {
     fattoQuotidiano,
     corriere,
     oaSport,
-    simoneSalvador,
+    sportTvData,
     giornaleNavigli,
     quotidianoCalabria,
     weatherSummary,
-    hitParadeItalia
+    singlesChartsData
   ] = await Promise.all([
     collectRssWithFallback("ANSA / Generaliste", [
       "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml",
@@ -167,9 +234,7 @@ async function collectAllSources() {
       "https://www.oasport.it/category/sport/feed/",
       "https://www.ansa.it/sito/notizie/sport/sport_rss.xml"
     ], 8),
-    collectHtmlWithFallback("Simone Salvador / TV", [
-      "https://www.simonesalvador.it/"
-    ], 1500),
+    collectSportTv(),
     collectRssWithFallback("Giornale dei Navigli / Milano", [
       "https://giornaledeinavigli.it/feed/",
       "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml"
@@ -179,10 +244,7 @@ async function collectAllSources() {
       "https://www.ansa.it/calabria/notizie/calabria_rss.xml"
     ], 6),
     collectWeatherWithFallback(),
-    collectHtmlWithFallback("Hit Parade Italia / Musica", [
-      "https://www.hitparadeitalia.it/",
-      "https://www.rockol.it/rss/news.xml"
-    ], 1600)
+    collectSinglesCharts()
   ]);
 
   return [
@@ -190,11 +252,11 @@ async function collectAllSources() {
     `### Approfondimenti e Politica (Il Fatto Quotidiano / alternative)\n${fattoQuotidiano}`,
     `### Corriere e Scenari (Corriere / Mondo / Economia)\n${corriere}`,
     `### Risultati Giorno Precedente (OA Sport / alternative sport)\n${oaSport}`,
-    `### Programmazione TV (Simone Salvador)\n${simoneSalvador}`,
+    `### Programmazione Eventi Sportivi TV di Oggi\n${sportTvData}`,
     `### Cronache e Eventi Milano / Navigli\n${giornaleNavigli}`,
     `### Cronache e Eventi Calabria\n${quotidianoCalabria}`,
     `### Meteo Lombardia e Calabria\n${weatherSummary}`,
-    `### Musica e Classifiche (Hit Parade Italia / alternative)\n${hitParadeItalia}`
+    `### Classifiche Singoli Musicali\n${singlesChartsData}`
   ].join("\n\n");
 }
 
@@ -257,11 +319,71 @@ async function run() {
 
   const sourcesContext = await collectAllSources();
 
-  const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Prepara un'edizione giornaliera completa, leggibile e aggiornata alla data odierna: ${dateString}.
-Usa le fonti raccolte qui sotto per ciascuna sezione richiesta, attingendo anche alle fonti analoghe o di fallback presenti nel contesto quando una fonte primaria è parziale o assente:
-- Notizie generaliste ed editoriali (politica, geopolitica, cronaca, economia): basati sulle fonti generaliste e di approfondimento fornite.
-- Risultati del giorno prima ("sportResults"): basati su OA Sport o sulle fonti sportive alternative fornite, privilegiando i risultati/eventi della giornata precedente rispetto a ${dateString}.
-- Programmazione TV ("sportTv"): basati su Simone Salvador se presente; se l'estratto non riporta palinsesti o orari certi, ricava gli eventi sportivi/televisivi salienti dalle fonti disponibili indicando esplicitamente "Orario da verificare su palinsesto" dove non è riportato.
+  const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Prepara un'edizione giornaliera completa, precisa e aggiornata alla data odierna: ${dateString}.
+Usa le fonti raccolte qui sotto per ciascuna sezione richiesta:
+- Notizie generaliste ed editoriali (politica, geopolitica, cronaca, economia): basati su ANSA, Il Fatto Quotidiano e Corriere della Sera (e relative alternative).
+- Risultati del giorno prima ("sportResults"): basati su OA Sport o fonti sportive alternative, privilegiando i risultati/eventi della giornata precedente rispetto a ${dateString}.
+- Programmazione eventi sportivi TV di oggi ("sportTv"): estrai dagli estratti di guida TV sportiva gli eventi con orario, disciplina/evento e canale/emittente reale. Se per un evento l'orario o il canale non è esplicitamente presente nel testo estratto, scrivi "Da verificare" invece di inventarlo.
+- Cronache locali ed eventi ("eventsMilan" ed "eventsCalabria"): basati sulle fonti di Milano/Navigli e Calabria, evitando date passate.
+- Meteo ("almanac.weather"): basati sui dati meteo forniti per Lombardia e Calabria.
+- Musica ("music"): mostra ESCLUSIVAMENTE **singoli** (canzoni/tracce singole con titolo del singolo e artista), MAI album, dischi, colonne sonore intere o compilation. In "currentTop10" inserisci 10 singoli attuali dalle classifiche dei singoli raccolte; in "decades" (10, 20 e 30 anni fa) inserisci singoli iconici o di classifica dei rispettivi anni.
+
+Regole di precisione:
+- Non inventare MAI orari TV o punteggi non presenti nelle fonti.
+- Restituisci SOLO un oggetto JSON valido (senza markdown \`\`\`json) con questa esatta struttura:
+
+{
+  "dateString": "${dateString}",
+  "editionNumber": "Edizione Quotidiana Autonoma",
+  "price": "Edizione Digitale Quotidiana",
+  "frontPage": { "kicker": "...", "headline": "...", "deck": "...", "leadSummary": "...", "teasers": [{"page":2,"section":"...","title":"...","text":"..."}] },
+  "politics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "positions": [{"side":"...","stance":"..."}], "objectiveVerdict": "..." },
+  "geopolitics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "historicalContext": "...", "futureOutlook": "..." },
+  "crime": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "timeline": ["...","...","..."], "judicialStatus": "..." },
+  "economy": { "headline": "...", "deck": "...", "metrics": [{"label":"...","value":"...","delta":"..."}], "editorial": ["...","...","..."], "investmentThesis": "..." },
+  "sportResults": { "dateRef": "...", "disciplines": [{"name":"...","detail":"..."}] },
+  "sportTv": { "sourceNote": "...", "events": [{"time":"...","sport":"...","event":"...","channel":"..."}] },
+  "eventsMilan": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },
+  "eventsCalabria": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },
+  "almanac": { "saint": {"name":"...","description":"..."}, "weather": {"lombardy":"...","calabria":"..."}, "horoscope": [{"sign":"...","text":"..."}] },
+  "music": { "currentLabel": "...", "currentTop10": ["1. ..."], "decades": [{"year":"10 Anni Fa","songs":["1. ..."]},{"year":"20 Anni Fa","songs":["1. ..."]},{"year":"30 Anni Fa","songs":["1. ..."]}] }
+}
+
+FONTI RACCOLTE OGGI:
+${sourcesContext}`;
+
+  const data = await callGeminiWithRetry(["gemini-3.8-flash", "gemini-3.6-flash"], prompt, process.env.GEMINI_API_KEY, 2);
+
+  const rawText = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+  const match = rawText.match(/\{[\s\S]*\}/);
+  if (!match) {
+    throw new Error("Il modello non ha restituito un JSON valido.");
+  }
+
+  const parsed = JSON.parse(match[0]);
+  let html = fs.readFileSync("index.html", "utf8");
+  const markerStart = "const DEFAULT_EDITION = ";
+  const markerEnd = ";\n\n    const PAGE_NAMES = ";
+  const startIdx = html.indexOf(markerStart);
+  const endIdx = html.indexOf(markerEnd);
+
+  if (startIdx === -1 || endIdx === -1) {
+    throw new Error("Marcatori DEFAULT_EDITION non trovati in index.html");
+  }
+
+  html =
+    html.slice(0, startIdx + markerStart.length) +
+    JSON.stringify(parsed, null, 2) +
+    html.slice(endIdx);
+
+  fs.writeFileSync("index.html", html, "utf8");
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+n riporta palinsesti o orari certi, ricava gli eventi sportivi/televisivi salienti dalle fonti disponibili indicando esplicitamente "Orario da verificare su palinsesto" dove non è riportato.
 - Cronache locali ed eventi ("eventsMilan" ed "eventsCalabria"): basati sulle fonti locali di Milano/Navigli e Calabria fornite, evitando date già passate e valorizzando iniziative o temi attuali.
 - Meteo ("almanac.weather"): basati sui dati meteo forniti per Lombardia e Calabria.
 - Musica ("music"): basati su Hit Parade Italia o sulle fonti musicali fornite per i brani attuali, completando con coerenza i riferimenti decennali (10, 20 e 30 anni fa).
