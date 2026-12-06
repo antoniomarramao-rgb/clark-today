@@ -45,12 +45,14 @@ function parseRssEntries(xmlText, limit = 12) {
   return items;
 }
 
-async function fetchSafe(label, url, timeoutMs = 10000) {
+async function fetchSafe(label, url, timeoutMs = 7000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       signal: ctrl.signal,
+      headersTimeout: timeoutMs,
+      bodyTimeout: timeoutMs,
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; ClarkTodayBot/1.0)",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -63,7 +65,8 @@ async function fetchSafe(label, url, timeoutMs = 10000) {
     }
     return await res.text();
   } catch (e) {
-    console.warn("[" + label + "] " + e.message);
+    const causeMsg = e?.cause?.code || e?.cause?.message || e?.message || "timeout";
+    console.warn("[" + label + "] Salto fonte (" + causeMsg + ")");
     return null;
   } finally {
     clearTimeout(timer);
@@ -120,7 +123,7 @@ async function getSportTvFull() {
       );
       if (tvEntry && tvEntry.link) {
         console.log("[Sport TV] Pagina giornaliera: " + tvEntry.link);
-        const pageHtml = await fetchSafe("OA Sport Pagina TV", tvEntry.link, 12000);
+        const pageHtml = await fetchSafe("OA Sport Pagina TV", tvEntry.link, 9000);
         if (pageHtml) {
           const lines = extractFullTvSchedule(pageHtml);
           if (lines.length > 120) {
@@ -179,47 +182,49 @@ async function getSingles() {
 }
 
 async function getWeather() {
-  const ilMeteoRaw = await fetchSafe(
-    "iLMeteo",
-    "https://www.ilmeteo.it/meteo/Milano"
-  );
-  const ilMeteoTxt = ilMeteoRaw ? cleanText(ilMeteoRaw).slice(0, 900) : "n/d";
+  try {
+    const omUrl =
+      "https://api.open-meteo.com/v1/forecast?latitude=45.4642,38.1113&longitude=9.1900,15.6473&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe/Rome";
+    const omRaw = await fetchSafe("Open-Meteo", omUrl, 6000);
 
-  const omUrl =
-    "https://api.open-meteo.com/v1/forecast?latitude=45.4642,38.1113&longitude=9.1900,15.6473&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe/Rome";
-  const omRaw = await fetchSafe("Open-Meteo", omUrl);
-
-  let omTxt = "n/d";
-  if (omRaw) {
-    try {
-      const j = JSON.parse(omRaw);
-      const arr = Array.isArray(j) ? j : [j];
-      const names = ["Milano", "Reggio Calabria"];
-      omTxt = arr
-        .map((loc, i) => {
-          const c = loc.current?.temperature_2m ?? "n/d";
-          const hi = loc.daily?.temperature_2m_max?.[0] ?? "n/d";
-          const lo = loc.daily?.temperature_2m_min?.[0] ?? "n/d";
-          const pr = loc.daily?.precipitation_probability_max?.[0] ?? "n/d";
-          return (
-            (names[i] || "Area") +
-            ": " +
-            c +
-            "C (min " +
-            lo +
-            "C / max " +
-            hi +
-            "C, pioggia " +
-            pr +
-            "%)"
-          );
-        })
-        .join(" | ");
-    } catch {
-      omTxt = "errore dati";
+    let omTxt = "n/d";
+    if (omRaw) {
+      try {
+        const j = JSON.parse(omRaw);
+        const arr = Array.isArray(j) ? j : [j];
+        const names = ["Milano", "Reggio Calabria"];
+        omTxt = arr
+          .map((loc, i) => {
+            const c = loc.current?.temperature_2m ?? "n/d";
+            const hi = loc.daily?.temperature_2m_max?.[0] ?? "n/d";
+            const lo = loc.daily?.temperature_2m_min?.[0] ?? "n/d";
+            const pr = loc.daily?.precipitation_probability_max?.[0] ?? "n/d";
+            return (
+              (names[i] || "Area") +
+              ": " +
+              c +
+              "C (min " +
+              lo +
+              "C / max " +
+              hi +
+              "C, pioggia " +
+              pr +
+              "%)"
+            );
+          })
+          .join(" | ");
+      } catch {
+        omTxt = "errore dati";
+      }
     }
+
+    const ilMeteoRaw = await fetchSafe("iLMeteo", "https://www.ilmeteo.it/meteo/Milano", 5000);
+    const ilMeteoTxt = ilMeteoRaw ? cleanText(ilMeteoRaw).slice(0, 700) : "n/d";
+
+    return "Open-Meteo: " + omTxt + "\niLMeteo: " + ilMeteoTxt;
+  } catch {
+    return "Dati meteo temporaneamente non disponibili.";
   }
-  return "Open-Meteo: " + omTxt + "\niLMeteo: " + ilMeteoTxt;
 }
 
 async function collectSources() {
@@ -440,4 +445,4 @@ run().catch((err) => {
   console.error(err);
   process.exit(1);
 });
-            
+        
