@@ -246,7 +246,7 @@ async function collectAllSources() {
   };
 }
 
-async function callGemini(models, prompt, apiKey) {
+async function callGemini(models, prompt, apiKey, retries = 1) {
   let lastErr = new Error("Errore Gemini API");
   for (const model of models) {
     const url =
@@ -255,9 +255,9 @@ async function callGemini(models, prompt, apiKey) {
       ":generateContent?key=" +
       encodeURIComponent(apiKey);
 
-    for (let i = 1; i <= 2; i++) {
+    for (let i = 1; i <= retries; i++) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 75000);
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
 
       try {
         const res = await fetch(url, {
@@ -283,17 +283,17 @@ async function callGemini(models, prompt, apiKey) {
           res.status === 429 ||
           /high demand|overloaded|try again later|temporarily/i.test(msg);
         if (busy) {
-          console.warn("[" + model + "] Picco carico (tentativo " + i + "). Attesa 8s...");
-          await sleep(8000);
+          console.warn("[" + model + "] Picco carico (tentativo " + i + "). Attesa 5s...");
+          await sleep(5000);
           continue;
         }
         break;
       } catch (err) {
         clearTimeout(timeoutId);
         lastErr = err;
-        const reason = err.name === "AbortError" ? "timeout 75s" : (err.cause?.code || err.message);
-        console.warn("[" + model + "] " + reason + " (tentativo " + i + "). Attesa 8s...");
-        await sleep(8000);
+        const reason = err.name === "AbortError" ? "timeout 60s" : (err.cause?.code || err.message);
+        console.warn("[" + model + "] " + reason + " (tentativo " + i + "). Attesa 5s...");
+        await sleep(5000);
       }
     }
   }
@@ -371,12 +371,12 @@ async function run() {
   const dateString = nowIt.charAt(0).toUpperCase() + nowIt.slice(1);
 
   const { part1Context, part2Context } = await collectAllSources();
-  const models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"];
+  const models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
 
-  const res1 = await callGemini(models, makePart1Prompt(dateString, part1Context), process.env.GEMINI_API_KEY);
+  const res1 = await callGemini(models, makePart1Prompt(dateString, part1Context), process.env.GEMINI_API_KEY, 1);
   const part1 = extractJsonObject(res1);
 
-  const res2 = await callGemini(models, makePart2Prompt(dateString, part2Context), process.env.GEMINI_API_KEY);
+  const res2 = await callGemini(models, makePart2Prompt(dateString, part2Context), process.env.GEMINI_API_KEY, 1);
   const part2 = extractJsonObject(res2);
 
   const fullEdition = {
