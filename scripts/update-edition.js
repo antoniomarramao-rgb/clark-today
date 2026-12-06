@@ -10,7 +10,8 @@ async function callGeminiWithRetry(modelName, prompt, apiKey, maxRetries = 3) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }]
+        contents: [{ parts: [{ text: prompt }] }],
+        tools: [{ google_search: {} }]
       })
     });
 
@@ -50,7 +51,7 @@ async function run() {
   });
   const dateString = nowIt.charAt(0).toUpperCase() + nowIt.slice(1);
 
-  const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Prepara un'edizione giornaliera completa, realistica e aggiornata alla data: ${dateString}, con notizie, risultati sportivi del giorno prima, programmi TV sportivi di oggi, eventi a Milano/hinterland e in Calabria, meteo su Lombardia e Calabria, santo del giorno, oroscopo e classifiche musicali.
+  const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Usa Google Search per recuperare notizie, risultati sportivi del giorno prima, programmi TV sportivi di oggi (Simonesalvador.it), eventi in programma oggi o nei prossimi giorni a Milano/hinterland e in Calabria (escludendo rigorosamente eventi già passati o conclusi prima della data odierna), meteo su Lombardia e Calabria, santo del giorno, oroscopo e classifiche musicali FIMI (piu top 10 di 10, 20 e 30 anni fa) reali e aggiornati alla data: ${dateString}.
 Restituisci SOLO un oggetto JSON valido (senza markdown \`\`\`json) con questa esatta struttura:
 {
   "dateString": "${dateString}",
