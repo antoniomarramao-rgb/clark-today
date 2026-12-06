@@ -19,7 +19,7 @@ function cleanText(s = "") {
     .trim();
 }
 
-function parseRssEntries(xmlText, limit = 10) {
+function parseRssEntries(xmlText, limit = 8) {
   const items = [];
   const blocks =
     xmlText.match(/<item[\s\S]*?<\/item>/gi) ||
@@ -34,18 +34,16 @@ function parseRssEntries(xmlText, limit = 10) {
     const p =
       b.match(/<pubDate[\s\S]*?>([\s\S]*?)<\/pubDate>/i) ||
       b.match(/<updated[\s\S]*?>([\s\S]*?)<\/updated>/i);
-    const l = b.match(/<link[\s\S]*?>([\s\S]*?)<\/link>/i);
 
     const title = cleanText(t?.[1] || "");
-    const desc = cleanText(d?.[1] || "").slice(0, 160);
+    const desc = cleanText(d?.[1] || "").slice(0, 140);
     const pubDate = cleanText(p?.[1] || "");
-    const link = cleanText(l?.[1] || "");
-    if (title) items.push({ title, desc, pubDate, link });
+    if (title) items.push({ title, desc, pubDate });
   }
   return items;
 }
 
-async function fetchSafe(label, url, timeoutMs = 7000) {
+async function fetchSafe(label, url, timeoutMs = 6500) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -71,7 +69,7 @@ async function fetchSafe(label, url, timeoutMs = 7000) {
   }
 }
 
-async function getRss(label, urls, limit = 8) {
+async function getRss(label, urls, limit = 6) {
   for (const u of urls) {
     const raw = await fetchSafe(label, u);
     if (raw) {
@@ -106,36 +104,35 @@ function extractTvScheduleLines(html) {
 
   for (const blk of blocks) {
     const line = cleanText(blk);
-    if (line.length < 10 || line.length > 210) continue;
+    if (line.length < 10 || line.length > 190) continue;
     if (/\b([01]?\d|2[0-3])[:.][0-5]\d\b/.test(line)) {
       lines.push(line);
     }
   }
 
-  const uniq = [...new Set(lines)].slice(0, 65);
-  if (uniq.length >= 5) return uniq.join("\n").slice(0, 2600);
+  const uniq = [...new Set(lines)].slice(0, 45);
+  if (uniq.length >= 4) return uniq.join("\n").slice(0, 1800);
 
   const txt = cleanText(withoutScripts);
-  const timeMatches = txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{6,170}/g) || [];
-  const uniqFallback = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 60);
-  return uniqFallback.length >= 5 ? uniqFallback.join("\n").slice(0, 2600) : txt.slice(0, 2200);
+  const timeMatches = txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{6,150}/g) || [];
+  const uniqFallback = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 40);
+  return uniqFallback.length >= 4 ? uniqFallback.join("\n").slice(0, 1800) : txt.slice(0, 1600);
 }
 
 async function getSportTvSources() {
   const candidates = [
     { label: "Simone Salvador TV Oggi", url: "https://simonesalvador.it/sport-in-tv-oggi" },
     { label: "OA Sport Tag TV", url: "https://www.oasport.it/tag/sport-in-tv-oggi/" },
-    { label: "GuidaTV Sport Oggi", url: "https://guidatv.quotidiano.net/sport/oggi/" },
-    { label: "Virgilio Sport", url: "https://www.virgilio.it/sport/" }
+    { label: "GuidaTV Sport Oggi", url: "https://guidatv.quotidiano.net/sport/oggi/" }
   ];
 
   const out = [];
   for (const c of candidates) {
-    if (out.length >= 3) break;
-    const html = await fetchSafe(c.label, c.url, 7000);
+    if (out.length >= 2) break;
+    const html = await fetchSafe(c.label, c.url, 6500);
     if (html) {
       const extracted = extractTvScheduleLines(html);
-      if (extracted.length > 100) {
+      if (extracted.length > 80) {
         console.log("[Sport TV] OK da " + c.label);
         out.push("[Fonte: " + c.url + "]\n" + extracted);
       }
@@ -144,13 +141,13 @@ async function getSportTvSources() {
   return out.length > 0 ? out.join("\n\n") : "Palinsesto TV sportivo non disponibile.";
 }
 
-function getTableLines(html, maxItems = 25) {
+function getTableLines(html, maxItems = 22) {
   const rows = html.match(/<tr[\s\S]*?<\/tr>/gi) || [];
   const cleanRows = rows
     .map((r) => cleanText(r))
-    .filter((t) => t.length > 8 && t.length < 160)
+    .filter((t) => t.length > 6 && t.length < 140)
     .slice(0, maxItems);
-  return cleanRows.length >= 4 ? cleanRows.join("\n").slice(0, 1400) : cleanText(html).slice(0, 1200);
+  return cleanRows.length >= 3 ? cleanRows.join("\n").slice(0, 1100) : cleanText(html).slice(0, 1000);
 }
 
 async function getMusicSources() {
@@ -163,8 +160,8 @@ async function getMusicSources() {
   for (const s of srcs) {
     const raw = await fetchSafe(s.name, s.url);
     if (raw) {
-      const snip = getTableLines(raw, 25);
-      if (snip.length > 80) {
+      const snip = getTableLines(raw, 22);
+      if (snip.length > 60) {
         console.log("[" + s.name + "] OK");
         parts.push("[" + s.name + "]\n" + snip);
       }
@@ -177,7 +174,7 @@ async function getWeatherMultiDay() {
   try {
     const omUrl =
       "https://api.open-meteo.com/v1/forecast?latitude=45.4642,38.1113&longitude=9.1900,15.6473&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=Europe/Rome";
-    const omRaw = await fetchSafe("Open-Meteo 5gg", omUrl, 7000);
+    const omRaw = await fetchSafe("Open-Meteo 5gg", omUrl, 6500);
     if (!omRaw) return "Dati meteo non disponibili.";
 
     const j = JSON.parse(omRaw);
@@ -203,7 +200,7 @@ async function getWeatherMultiDay() {
   }
 }
 
-async function collectSources() {
+async function collectAllSources() {
   const [
     politicsFeed,
     geopoliticsFeed,
@@ -217,93 +214,39 @@ async function collectSources() {
     musicFeed,
     weatherFeed
   ] = await Promise.all([
-    getRss(
-      "Politica",
-      [
-        "https://www.ansa.it/sito/notizie/politica/politica_rss.xml",
-        "https://www.ilfattoquotidiano.it/feed/"
-      ],
-      6
-    ),
-    getRss(
-      "Geopolitica",
-      [
-        "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml",
-        "https://xml2.corriereobjects.it/rss/esteri.xml"
-      ],
-      6
-    ),
-    getRss(
-      "Cronaca",
-      [
-        "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml",
-        "https://www.rainews.it/rss/togg"
-      ],
-      6
-    ),
-    getRss(
-      "Economia e Mercati",
-      [
-        "https://www.ansa.it/sito/notizie/economia/economia_rss.xml",
-        "https://xml2.corriereobjects.it/rss/economia.xml"
-      ],
-      6
-    ),
-    getRss(
-      "Risultati Sport",
-      [
-        "https://www.oasport.it/feed/",
-        "https://www.ansa.it/sito/notizie/sport/sport_rss.xml"
-      ],
-      14
-    ),
+    getRss("Politica", ["https://www.ansa.it/sito/notizie/politica/politica_rss.xml", "https://www.ilfattoquotidiano.it/feed/"], 6),
+    getRss("Geopolitica", ["https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml", "https://xml2.corriereobjects.it/rss/esteri.xml"], 6),
+    getRss("Cronaca", ["https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml", "https://www.rainews.it/rss/togg"], 6),
+    getRss("Economia e Mercati", ["https://www.ansa.it/sito/notizie/economia/economia_rss.xml", "https://xml2.corriereobjects.it/rss/economia.xml"], 6),
+    getRss("Risultati Sport", ["https://www.oasport.it/feed/", "https://www.ansa.it/sito/notizie/sport/sport_rss.xml"], 12),
     getSportTvSources(),
-    getRss(
-      "Calabria",
-      [
-        "https://www.ansa.it/calabria/notizie/calabria_rss.xml",
-        "https://www.lacnews24.it/feed/",
-        "https://www.strill.it/feed/"
-      ],
-      8
-    ),
-    getRss(
-      "Sud-Ovest Milanese",
-      [
-        "https://giornaledeinavigli.it/feed/",
-        "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml"
-      ],
-      8
-    ),
-    getRss(
-      "Cinema e Serie TV",
-      [
-        "https://www.ansa.it/sito/notizie/cultura/cinema/cinema_rss.xml",
-        "https://www.badtaste.it/feed/",
-        "https://www.everyeye.it/serie-tv/rss/"
-      ],
-      8
-    ),
+    getRss("Calabria", ["https://www.ansa.it/calabria/notizie/calabria_rss.xml", "https://www.lacnews24.it/feed/"], 7),
+    getRss("Sud-Ovest Milanese", ["https://giornaledeinavigli.it/feed/", "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml"], 7),
+    getRss("Cinema e Serie TV", ["https://www.ansa.it/sito/notizie/cultura/cinema/cinema_rss.xml", "https://www.badtaste.it/feed/"], 7),
     getMusicSources(),
     getWeatherMultiDay()
   ]);
 
-  return [
-    "### Politica e Sondaggi\n" + politicsFeed,
-    "### Geopolitica\n" + geopoliticsFeed,
-    "### Cronaca Italiana\n" + crimeFeed,
-    "### Finanza e Asset\n" + economyFeed,
-    "### Risultati Sportivi (Giorno Precedente)\n" + sportResultsFeed,
-    "### Programmazione TV Sportiva (Oggi)\n" + sportTvFeed,
-    "### Calabria (Notizie ed Eventi)\n" + calabriaFeed,
-    "### Sud-Ovest Milanese e Milano\n" + southWestMilanFeed,
-    "### Cinema e Serie TV\n" + cinemaStreamingFeed,
-    "### Musica e Classifiche\n" + musicFeed,
-    "### Meteo Oggi e Prossimi Giorni\n" + weatherFeed
-  ].join("\n\n");
+  return {
+    part1Context: [
+      "### Politica\n" + politicsFeed,
+      "### Geopolitica\n" + geopoliticsFeed,
+      "### Cronaca\n" + crimeFeed,
+      "### Finanza e Asset\n" + economyFeed
+    ].join("\n\n"),
+    part2Context: [
+      "### Risultati Sportivi\n" + sportResultsFeed,
+      "### Programmazione TV Sportiva\n" + sportTvFeed,
+      "### Calabria\n" + calabriaFeed,
+      "### Sud-Ovest Milanese\n" + southWestMilanFeed,
+      "### Cinema e Serie TV\n" + cinemaStreamingFeed,
+      "### Musica\n" + musicFeed,
+      "### Meteo\n" + weatherFeed
+    ].join("\n\n")
+  };
 }
 
-async function callGemini(models, prompt, apiKey, retries = 2) {
+async function callGemini(models, prompt, apiKey) {
   let lastErr = new Error("Errore Gemini API");
   for (const model of models) {
     const url =
@@ -312,9 +255,9 @@ async function callGemini(models, prompt, apiKey, retries = 2) {
       ":generateContent?key=" +
       encodeURIComponent(apiKey);
 
-    for (let i = 1; i <= retries; i++) {
+    for (let i = 1; i <= 2; i++) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 180000);
+      const timeoutId = setTimeout(() => controller.abort(), 75000);
 
       try {
         const res = await fetch(url, {
@@ -340,36 +283,59 @@ async function callGemini(models, prompt, apiKey, retries = 2) {
           res.status === 429 ||
           /high demand|overloaded|try again later|temporarily/i.test(msg);
         if (busy) {
-          const wait = i * 15000;
-          console.warn("[" + model + "] Picco carico. Attesa " + wait / 1000 + "s...");
-          await sleep(wait);
+          console.warn("[" + model + "] Picco carico (tentativo " + i + "). Attesa 8s...");
+          await sleep(8000);
           continue;
         }
         break;
       } catch (err) {
         clearTimeout(timeoutId);
         lastErr = err;
-        const reason = err.name === "AbortError" ? "timeout 180s" : (err.cause?.code || err.message);
-        const wait = i * 15000;
-        console.warn("[" + model + "] " + reason + ". Attesa " + wait / 1000 + "s...");
-        await sleep(wait);
+        const reason = err.name === "AbortError" ? "timeout 75s" : (err.cause?.code || err.message);
+        console.warn("[" + model + "] " + reason + " (tentativo " + i + "). Attesa 8s...");
+        await sleep(8000);
       }
     }
   }
   throw lastErr;
 }
 
-function makePrompt(dateString, sourcesContext) {
+function extractJsonObject(data) {
+  const rawText = (data.candidates?.[0]?.content?.parts || [])
+    .map((p) => p.text || "")
+    .join("");
+  const match = rawText.match(/\{[\s\S]*\}/);
+  if (!match) {
+    throw new Error("JSON non valido dal modello.");
+  }
+  return JSON.parse(match[0]);
+}
+
+function makePart1Prompt(dateString, part1Context) {
   const schema = [
     "{",
-    '  "dateString": "' + dateString + '",',
-    '  "editionNumber": "Edizione 19 Pagine",',
-    '  "price": "Edizione Digitale Quotidiana",',
     '  "frontPage": { "kicker": "...", "headline": "...", "deck": "...", "leadSummary": "...", "headlinesIndex": [{"page":2,"section":"...","title":"...","summary":"..."}] },',
     '  "politics": { "page2Articles": [{"title":"...","deck":"...","body":["..."]}], "page3Articles": [{"title":"...","deck":"...","body":["..."]}], "partiesAnalysis": [{"partyOrSide":"...","analysis":"..."}], "pollsOverview": "..." },',
     '  "geopolitics": { "page4Articles": [{"title":"...","deck":"...","causes":"...","currentEvents":"...","outlook":"..."}], "page5Articles": [{"title":"...","deck":"...","causes":"...","currentEvents":"...","outlook":"..."}] },',
     '  "crime": { "page6Articles": [{"title":"...","deck":"...","body":["..."],"investigationStatus":"..."}], "page7Articles": [{"title":"...","deck":"...","body":["..."],"investigationStatus":"..."}] },',
-    '  "finance": { "assetsOverview": [{"category":"Borse | ETF | Valute | Cripto | Materie Prime | Investimenti","status":"...","delta":"...","note":"..."}], "page8Analysis": ["..."], "page9Analysis": ["..."], "spotlightAsset": {"name":"...","whyPerformant":"...","keyRisks":"..."} },',
+    '  "finance": { "assetsOverview": [{"category":"Borse | ETF | Valute | Cripto | Materie Prime | Investimenti","status":"...","delta":"...","note":"..."}], "page8Analysis": ["..."], "page9Analysis": ["..."], "spotlightAsset": {"name":"...","whyPerformant":"...","keyRisks":"..."} }',
+    "}"
+  ].join("\n");
+
+  return [
+    'Sei il direttore di "Clark Today" (Parte 1: Pagine 1-9) per il giorno: ' + dateString + ".",
+    "Usa le fonti qui sotto senza inventare fatti. Sii chiaro e sintetico.",
+    "Restituisci SOLO JSON valido con questa struttura:",
+    schema,
+    "",
+    "FONTI PARTE 1:",
+    part1Context
+  ].join("\n");
+}
+
+function makePart2Prompt(dateString, part2Context) {
+  const schema = [
+    "{",
     '  "sports": { "yesterdayDateRef": "...", "yesterdayResultsTable": [{"sport":"...","eventMatch":"...","result":"...","status":"Finale"}], "tvDateRef": "...", "tvScheduleTable": [{"time":"...","sport":"...","event":"...","channel":"..."}] },',
     '  "calabria": { "page12News": [{"title":"...","detail":"..."}], "page13Events": [{"title":"...","kind":"Gratuito | A pagamento","whenWhere":"...","detail":"..."}] },',
     '  "milanSouthWest": { "page14SouthWestNews": [{"title":"...","detail":"..."}], "page15Events": [{"area":"Sud-Ovest / Milano / Hinterland","title":"...","kind":"Gratuito | A pagamento","whenWhere":"...","detail":"..."}] },',
@@ -380,26 +346,13 @@ function makePrompt(dateString, sourcesContext) {
   ].join("\n");
 
   return [
-    'Sei il direttore di "Clark Today". Prepara l\'edizione a 19 pagine aggiornata a: ' + dateString + ".",
-    "Sii sintetico, chiaro e puntuale in ogni campo per mantenere una generazione rapida e completa.",
-    "Usa i fatti delle fonti fornite qui sotto senza inventare dettagli assenti ('Da verificare' se mancano).",
-    "- Pagina 1 (frontPage): prima pagina classica e indice dei principali titoli interni.",
-    "- Pagine 2-3 (politics): temi politici italiani, analisi schieramenti e sintesi sondaggi.",
-    "- Pagine 4-5 (geopolitics): eventi internazionali con cause, eventi correnti e prospettive future.",
-    "- Pagine 6-7 (crime): cronaca italiana e stato delle inchieste.",
-    "- Pagine 8-9 (finance): borse, ETF, valute, criptovalute, materie prime, investimenti e asset con migliori prospettive (spotlightAsset).",
-    "- Pagine 10-11 (sports): risultati giorno prima in tabella stile Diretta.it e programma TV sportivo oggi in tabella stile Simone Salvador.",
-    "- Pagine 12-13 (calabria): notizie Calabria ed eventi (feste, concerti, teatro...) gratuiti o a pagamento.",
-    "- Pagine 14-15 (milanSouthWest): notizie Sud-Ovest milanese ed eventi gratuiti o a pagamento a Milano e hinterland.",
-    "- Pagine 16-17 (screen): serie TV e film in uscita oggi e prossimi giorni su streaming e cinema con giudizio recensioni.",
-    "- Pagina 18 (music): top 20 brani italiani attuali (solo singoli) e classifiche 10, 20 e 30 anni fa.",
-    "- Pagina 19 (almanac): oroscopo con punteggio (es. 8/10), meteo oggi e giorni futuri, santo del giorno.",
-    "",
+    'Sei il direttore di "Clark Today" (Parte 2: Pagine 10-19) per il giorno: ' + dateString + ".",
+    "Usa le fonti qui sotto senza inventare orari, canali o fatti ('Da verificare' se mancano).",
     "Restituisci SOLO JSON valido con questa struttura:",
     schema,
     "",
-    "FONTI RACCOLTE:",
-    sourcesContext
+    "FONTI PARTE 2:",
+    part2Context
   ].join("\n");
 }
 
@@ -407,6 +360,7 @@ async function run() {
   if (!process.env.GEMINI_API_KEY) {
     throw new Error("GEMINI_API_KEY mancante.");
   }
+
   const nowIt = new Date().toLocaleDateString("it-IT", {
     timeZone: "Europe/Rome",
     weekday: "long",
@@ -415,26 +369,25 @@ async function run() {
     year: "numeric"
   });
   const dateString = nowIt.charAt(0).toUpperCase() + nowIt.slice(1);
-  const sourcesContext = await collectSources();
-  const prompt = makePrompt(dateString, sourcesContext);
-  const data = await callGemini(
-    ["gemini-3.8-flash", "gemini-3.6-flash"],
-    prompt,
-    process.env.GEMINI_API_KEY,
-    2
-  );
 
-  const rawText = (data.candidates?.[0]?.content?.parts || [])
-    .map((p) => p.text || "")
-    .join("");
-  const match = rawText.match(/\{[\s\S]*\}/);
-  if (!match) {
-    throw new Error("JSON non valido dal modello.");
-  }
+  const { part1Context, part2Context } = await collectAllSources();
+  const models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"];
 
-  const parsed = JSON.parse(match[0]);
+  const res1 = await callGemini(models, makePart1Prompt(dateString, part1Context), process.env.GEMINI_API_KEY);
+  const part1 = extractJsonObject(res1);
+
+  const res2 = await callGemini(models, makePart2Prompt(dateString, part2Context), process.env.GEMINI_API_KEY);
+  const part2 = extractJsonObject(res2);
+
+  const fullEdition = {
+    dateString,
+    editionNumber: "Edizione 19 Pagine",
+    price: "Edizione Digitale Quotidiana",
+    ...part1,
+    ...part2
+  };
+
   let html = fs.readFileSync("index.html", "utf8");
-
   const startMatch = html.match(/(?:const|let|var)\s+DEFAULT_EDITION\s*=\s*/);
   if (!startMatch) {
     throw new Error("Marcatore DEFAULT_EDITION non trovato in index.html");
@@ -449,16 +402,15 @@ async function run() {
   const jsonEnd = jsonStart + endMatch.index;
   html =
     html.slice(0, jsonStart) +
-    JSON.stringify(parsed, null, 2) +
+    JSON.stringify(fullEdition, null, 2) +
     ";" +
     html.slice(jsonEnd);
 
   fs.writeFileSync("index.html", html, "utf8");
-  console.log("index.html aggiornato con successo (schema 19 pagine).");
+  console.log("index.html aggiornato con successo (19 pagine generate in 2 step).");
 }
 
 run().catch((err) => {
   console.error(err);
   process.exit(1);
 });
-    
