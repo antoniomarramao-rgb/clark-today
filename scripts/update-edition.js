@@ -2,7 +2,6 @@ const fs = require("fs");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Piccola funzione per ripulire eventuali tag CDATA / HTML dai campi RSS
 function cleanXmlText(str = "") {
   return str
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -16,8 +15,7 @@ function cleanXmlText(str = "") {
     .trim();
 }
 
-// Estrae i primi N item da un feed RSS/Atom senza librerie esterne
-function parseRssItems(xmlText, limit = 8) {
+function parseRssItems(xmlText, limit = 7) {
   const items = [];
   const itemMatches = xmlText.match(/<item[\s\S]*?<\/item>/gi) || xmlText.match(/<entry[\s\S]*?<\/entry>/gi) || [];
 
@@ -31,7 +29,7 @@ function parseRssItems(xmlText, limit = 8) {
       block.match(/<updated[\s\S]*?>([\s\S]*?)<\/updated>/i);
 
     const title = cleanXmlText(titleMatch?.[1] || "");
-    const description = cleanXmlText(descMatch?.[1] || "").slice(0, 220);
+    const description = cleanXmlText(descMatch?.[1] || "").slice(0, 200);
     const pubDate = cleanXmlText(dateMatch?.[1] || "");
 
     if (title) {
@@ -41,7 +39,7 @@ function parseRssItems(xmlText, limit = 8) {
   return items;
 }
 
-async function fetchSingleFeed(name, url, limit = 8) {
+async function fetchSingleFeed(name, url, limit = 7) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
 
@@ -70,12 +68,12 @@ async function fetchSingleFeed(name, url, limit = 8) {
 
 async function collectRssContext() {
   const feeds = [
-    { key: "italia", name: "ANSA Cronaca/Italia", url: "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml", limit: 8 },
+    { key: "italia", name: "ANSA Cronaca/Italia", url: "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml", limit: 7 },
     { key: "mondo", name: "ANSA Mondo", url: "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml", limit: 6 },
     { key: "economia", name: "ANSA Economia", url: "https://www.ansa.it/sito/notizie/economia/economia_rss.xml", limit: 6 },
-    { key: "sport", name: "ANSA Sport", url: "https://www.ansa.it/sito/notizie/sport/sport_rss.xml", limit: 8 },
-    { key: "lombardia", name: "ANSA Lombardia", url: "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml", limit: 8 },
-    { key: "calabria", name: "ANSA Calabria", url: "https://www.ansa.it/calabria/notizie/calabria_rss.xml", limit: 8 }
+    { key: "sport", name: "ANSA Sport", url: "https://www.ansa.it/sito/notizie/sport/sport_rss.xml", limit: 7 },
+    { key: "lombardia", name: "ANSA Lombardia", url: "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml", limit: 7 },
+    { key: "calabria", name: "ANSA Calabria", url: "https://www.ansa.it/calabria/notizie/calabria_rss.xml", limit: 7 }
   ];
 
   const results = await Promise.all(
@@ -97,38 +95,47 @@ async function collectRssContext() {
     .join("\n\n");
 }
 
-async function callGeminiWithRetry(modelName, prompt, apiKey, maxRetries = 3) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+async function callGeminiWithRetry(models, prompt, apiKey, retriesPerModel = 2) {
+  let lastError = null;
 
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }]
-      })
-    });
+  for (const modelName of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-    const data = await res.json();
-    if (res.ok) {
-      return data;
+    for (let attempt = 1; attempt <= retriesPerModel; attempt++) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        console.log(`Risposta ricevuta dal modello "${modelName}" al tentativo ${attempt}.`);
+        return data;
+      }
+
+      const message = data.error?.message || "Errore durante la chiamata a Gemini API";
+      lastError = new Error(message);
+
+      const isTemporaryLoad =
+        res.status === 503 ||
+        res.status === 429 ||
+        /high demand|overloaded|try again later|temporarily/i.test(message);
+
+      if (isTemporaryLoad) {
+        const waitMs = attempt * 15000;
+        console.warn(`[${modelName}] Tentativo ${attempt}/${retriesPerModel} in sovraccarico (${message}). Attesa ${waitMs / 1000}s...`);
+        await sleep(waitMs);
+        continue;
+      }
+
+      break;
     }
-
-    const message = data.error?.message || "Errore durante la chiamata a Gemini API";
-    const isTemporaryLoad =
-      res.status === 503 ||
-      res.status === 429 ||
-      /high demand|overloaded|try again later|temporarily/i.test(message);
-
-    if (isTemporaryLoad && attempt < maxRetries) {
-      const waitMs = attempt * 6000;
-      console.warn(`Tentativo ${attempt}/${maxRetries} fallito (${message}). Nuovo tentativo tra ${waitMs / 1000}s...`);
-      await sleep(waitMs);
-      continue;
-    }
-
-    throw new Error(message);
   }
+
+  throw lastError || new Error("Tutti i tentativi verso Gemini API sono falliti.");
 }
 
 async function run() {
@@ -176,7 +183,7 @@ Regole fondamentali:
 FONDI RSS RACCOLTI OGGI:
 ${rssDigest}`;
 
-  const data = await callGeminiWithRetry("gemini-3.8-flash", prompt, process.env.GEMINI_API_KEY, 3);
+  const data = await callGeminiWithRetry(["gemini-3.8-flash", "gemini-3.6-flash"], prompt, process.env.GEMINI_API_KEY, 2);
 
   const rawText = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
   const match = rawText.match(/\{[\s\S]*\}/);
