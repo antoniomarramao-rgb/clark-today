@@ -99,14 +99,41 @@ async function getRss(label, urls, limit = 8) {
 }
 
 function extractFullTvSchedule(html) {
-  const txt = cleanText(html);
+  const withoutScripts = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ");
+
+  const chunkMatches = withoutScripts.match(/<(?:tr|li|p|div)[^>]*>[\s\S]*?<\/(?:tr|li|p|div)>/gi) || [];
+  const structuredLines = [];
+
+  for (const ch of chunkMatches) {
+    const line = cleanText(ch);
+    if (line.length < 10 || line.length > 220) continue;
+    if (/\b([01]?\d|2[0-3])[:.][0-5]\d\b/.test(line)) {
+      structuredLines.push(line);
+    }
+  }
+
+  const uniqStructured = [...new Set(structuredLines)].slice(0, 120);
+  if (uniqStructured.length >= 6) {
+    return uniqStructured.join("\n");
+  }
+
+  const txt = cleanText(withoutScripts);
   const timeMatches =
     txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{6,180}/g) || [];
-  const uniq = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 80);
-  return uniq.length >= 6 ? uniq.join("\n") : txt.slice(0, 4200);
+  const uniq = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 100);
+  return uniq.length >= 6 ? uniq.join("\n") : txt.slice(0, 4500);
 }
 
 async function getSportTvFull() {
+  const directPages = [
+    { label: "OA Sport Tag TV", url: "https://www.oasport.it/tag/sport-in-tv-oggi/" },
+    { label: "GuidaTV Sport Oggi", url: "https://guidatv.quotidiano.net/sport/oggi/" },
+    { label: "Virgilio Sport", url: "https://www.virgilio.it/sport/" },
+    { label: "Simone Salvador", url: "https://www.simonesalvador.it/" }
+  ];
+
   const feedUrls = [
     "https://www.oasport.it/feed/",
     "https://www.oasport.it/category/sport/feed/"
@@ -115,18 +142,18 @@ async function getSportTvFull() {
   for (const fUrl of feedUrls) {
     const xml = await fetchSafe("OA Sport RSS TV", fUrl);
     if (xml) {
-      const entries = parseRssEntries(xml, 25);
+      const entries = parseRssEntries(xml, 30);
       const tvEntry = entries.find((e) =>
-        /sport-in-tv|in-tv-oggi|programmazione.*tv|tv.*oggi/i.test(
+        /sport-in-tv|in-tv-oggi|programmazione.*tv|tv.*oggi|diretta.*tv/i.test(
           e.link + " " + e.title
         )
       );
       if (tvEntry && tvEntry.link) {
-        console.log("[Sport TV] Pagina giornaliera: " + tvEntry.link);
-        const pageHtml = await fetchSafe("OA Sport Pagina TV", tvEntry.link, 9000);
+        console.log("[Sport TV] Articolo RSS: " + tvEntry.link);
+        const pageHtml = await fetchSafe("OA Sport Articolo TV", tvEntry.link, 9000);
         if (pageHtml) {
           const lines = extractFullTvSchedule(pageHtml);
-          if (lines.length > 120) {
+          if (lines.length > 140) {
             return "[Fonte: " + tvEntry.link + "]\n" + lines;
           }
         }
@@ -134,22 +161,21 @@ async function getSportTvFull() {
     }
   }
 
-  const fallbackUrls = [
-    "https://guidatv.quotidiano.net/sport/oggi/",
-    "https://www.simonesalvador.it/"
-  ];
-  for (const u of fallbackUrls) {
-    const raw = await fetchSafe("Sport TV Fallback", u);
+  const collected = [];
+  for (const p of directPages) {
+    const raw = await fetchSafe(p.label, p.url, 8000);
     if (raw) {
       const out = extractFullTvSchedule(raw);
-      if (out.length > 120) {
-        console.log("[Sport TV] Fallback OK da " + u);
-        return "[Fonte: " + u + "]\n" + out;
+      if (out.length > 100) {
+        console.log("[Sport TV] Estratto da " + p.label);
+        collected.push("[Fonte: " + p.url + "]\n" + out);
       }
     }
   }
 
-  return "Palinsesto TV sportivo non disponibile.";
+  return collected.length > 0
+    ? collected.join("\n\n")
+    : "Palinsesto TV sportivo non disponibile.";
 }
 
 function getSinglesLines(html) {
@@ -375,7 +401,7 @@ function makePrompt(dateString, sourcesContext) {
     "Usa le fonti raccolte in fondo per ciascuna sezione:",
     "- Notizie ed editoriali: basati su ANSA, Fatto Quotidiano e Corriere (e alternative).",
     '- Risultati del giorno prima su sport vari ("sportYesterdayResults"): elenca quanti piu risultati finali reali delle ultime 24 ore su vari sport (senza cronache o commenti lunghi), indicando disciplina, gara/evento e risultato finale.',
-    '- Programmazione TV sportiva completa ("sportTv" e "sportTvPage2"): estrai dalla pagina OA Sport odierna (o fallback) tutti gli eventi in programma oggi con orario, disciplina/evento e canale/piattaforma; se la programmazione e ampia, distribuisci la prima parte in "sportTv.events" e il resto in "sportTvPage2.events" (lasciando "sportTvPage2.events" vuoto [] solo se non ci sono altri eventi). Non inventare orari o canali assenti: usa "Da verificare" se mancano.',
+    '- Programmazione TV sportiva completa ("sportTv" e "sportTvPage2"): estrai dalle fonti TV raccolte gli eventi in programma oggi con orario, disciplina, evento e canale/piattaforma (usa "Da verificare" solo se il canale non e indicato nella fonte); non inventare eventi o orari. Se ci sono molti eventi, metti i primi 12-15 in "sportTv.events" e i successivi in "sportTvPage2.events", altrimenti lascia "sportTvPage2.events" vuoto [].',
     '- Sud-Ovest Milanese ("southWestMilanNews"): basati su Il Giornale dei Navigli (e alternative locali) per le notizie del Sud-Ovest milanese.',
     '- Calabria ("calabriaNews"): basati su LaC News24 (e alternative regionali) per le notizie piu importanti della Calabria.',
     "- Eventi locali su Milano e Calabria: senza date passate.",
