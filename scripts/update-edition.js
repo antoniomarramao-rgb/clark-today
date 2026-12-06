@@ -37,7 +37,7 @@ function parseRssEntries(xmlText, limit = 12) {
     const l = b.match(/<link[\s\S]*?>([\s\S]*?)<\/link>/i);
 
     const title = cleanText(t?.[1] || "");
-    const desc = cleanText(d?.[1] || "").slice(0, 200);
+    const desc = cleanText(d?.[1] || "").slice(0, 220);
     const pubDate = cleanText(p?.[1] || "");
     const link = cleanText(l?.[1] || "");
     if (title) items.push({ title, desc, pubDate, link });
@@ -45,7 +45,7 @@ function parseRssEntries(xmlText, limit = 12) {
   return items;
 }
 
-async function fetchSafe(label, url, timeoutMs = 7000) {
+async function fetchSafe(label, url, timeoutMs = 7500) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -98,97 +98,64 @@ async function getRss(label, urls, limit = 8) {
   return "Feed RSS non disponibile.";
 }
 
-function extractFullTvSchedule(html) {
+function extractTvScheduleLines(html) {
   const withoutScripts = html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ");
 
-  const chunkMatches = withoutScripts.match(/<(?:tr|li|p|div)[^>]*>[\s\S]*?<\/(?:tr|li|p|div)>/gi) || [];
-  const structuredLines = [];
+  const blocks = withoutScripts.match(/<(?:tr|li|p|div|article)[^>]*>[\s\S]*?<\/(?:tr|li|p|div|article)>/gi) || [];
+  const lines = [];
 
-  for (const ch of chunkMatches) {
-    const line = cleanText(ch);
-    if (line.length < 10 || line.length > 220) continue;
+  for (const blk of blocks) {
+    const line = cleanText(blk);
+    if (line.length < 10 || line.length > 240) continue;
     if (/\b([01]?\d|2[0-3])[:.][0-5]\d\b/.test(line)) {
-      structuredLines.push(line);
+      lines.push(line);
     }
   }
 
-  const uniqStructured = [...new Set(structuredLines)].slice(0, 120);
-  if (uniqStructured.length >= 6) {
-    return uniqStructured.join("\n");
-  }
+  const uniq = [...new Set(lines)].slice(0, 140);
+  if (uniq.length >= 6) return uniq.join("\n");
 
   const txt = cleanText(withoutScripts);
-  const timeMatches =
-    txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{6,180}/g) || [];
-  const uniq = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 100);
-  return uniq.length >= 6 ? uniq.join("\n") : txt.slice(0, 4500);
+  const timeMatches = txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{6,200}/g) || [];
+  const uniqFallback = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 120);
+  return uniqFallback.length >= 6 ? uniqFallback.join("\n") : txt.slice(0, 5000);
 }
 
-async function getSportTvFull() {
-  const directPages = [
+async function getSportTvSources() {
+  const candidates = [
     { label: "Simone Salvador TV Oggi", url: "https://simonesalvador.it/sport-in-tv-oggi" },
     { label: "OA Sport Tag TV", url: "https://www.oasport.it/tag/sport-in-tv-oggi/" },
     { label: "GuidaTV Sport Oggi", url: "https://guidatv.quotidiano.net/sport/oggi/" },
     { label: "Virgilio Sport", url: "https://www.virgilio.it/sport/" },
-    { label: "Simone Salvador", url: "https://www.simonesalvador.it/" }
+    { label: "Simone Salvador Home", url: "https://www.simonesalvador.it/" }
   ];
 
-  const feedUrls = [
-    "https://www.oasport.it/feed/",
-    "https://www.oasport.it/category/sport/feed/"
-  ];
-
-  for (const fUrl of feedUrls) {
-    const xml = await fetchSafe("OA Sport RSS TV", fUrl);
-    if (xml) {
-      const entries = parseRssEntries(xml, 30);
-      const tvEntry = entries.find((e) =>
-        /sport-in-tv|in-tv-oggi|programmazione.*tv|tv.*oggi|diretta.*tv/i.test(
-          e.link + " " + e.title
-        )
-      );
-      if (tvEntry && tvEntry.link) {
-        console.log("[Sport TV] Articolo RSS: " + tvEntry.link);
-        const pageHtml = await fetchSafe("OA Sport Articolo TV", tvEntry.link, 9000);
-        if (pageHtml) {
-          const lines = extractFullTvSchedule(pageHtml);
-          if (lines.length > 140) {
-            return "[Fonte: " + tvEntry.link + "]\n" + lines;
-          }
-        }
+  const out = [];
+  for (const c of candidates) {
+    const html = await fetchSafe(c.label, c.url, 8000);
+    if (html) {
+      const extracted = extractTvScheduleLines(html);
+      if (extracted.length > 100) {
+        console.log("[Sport TV] OK da " + c.label);
+        out.push("[Fonte: " + c.url + "]\n" + extracted);
       }
     }
   }
-
-  const collected = [];
-  for (const p of directPages) {
-    const raw = await fetchSafe(p.label, p.url, 8000);
-    if (raw) {
-      const out = extractFullTvSchedule(raw);
-      if (out.length > 100) {
-        console.log("[Sport TV] Estratto da " + p.label);
-        collected.push("[Fonte: " + p.url + "]\n" + out);
-      }
-    }
-  }
-
-  return collected.length > 0
-    ? collected.join("\n\n")
-    : "Palinsesto TV sportivo non disponibile.";
+  return out.length > 0 ? out.join("\n\n") : "Palinsesto TV sportivo non disponibile.";
 }
 
-function getSinglesLines(html) {
+function getTableLines(html, maxItems = 40) {
   const rows = html.match(/<tr[\s\S]*?<\/tr>/gi) || [];
   const cleanRows = rows
     .map((r) => cleanText(r))
-    .filter((t) => t.length > 8 && t.length < 180)
-    .slice(0, 35);
-  return cleanRows.length >= 5 ? cleanRows.join("\n") : cleanText(html).slice(0, 1800);
+    .filter((t) => t.length > 8 && t.length < 200)
+    .slice(0, maxItems);
+  return cleanRows.length >= 4 ? cleanRows.join("\n") : cleanText(html).slice(0, 2200);
 }
 
-async function getSingles() {
+async function getMusicSources() {
   const srcs = [
     { name: "Billboard Singoli", url: "https://charts.billboard.it/" },
     { name: "Kworb iTunes Singoli", url: "https://kworb.net/charts/itunes/it.html" },
@@ -198,57 +165,41 @@ async function getSingles() {
   for (const s of srcs) {
     const raw = await fetchSafe(s.name, s.url);
     if (raw) {
-      const snip = getSinglesLines(raw);
+      const snip = getTableLines(raw, 40);
       if (snip.length > 80) {
         console.log("[" + s.name + "] OK");
         parts.push("[" + s.name + "]\n" + snip);
       }
     }
   }
-  return parts.length > 0 ? parts.join("\n\n") : "Classifiche singoli non disponibili.";
+  return parts.length > 0 ? parts.join("\n\n") : "Classifiche musicali non disponibili.";
 }
 
-async function getWeather() {
+async function getWeatherMultiDay() {
   try {
     const omUrl =
-      "https://api.open-meteo.com/v1/forecast?latitude=45.4642,38.1113&longitude=9.1900,15.6473&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe/Rome";
-    const omRaw = await fetchSafe("Open-Meteo", omUrl, 6000);
+      "https://api.open-meteo.com/v1/forecast?latitude=45.4642,38.1113&longitude=9.1900,15.6473&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=Europe/Rome";
+    const omRaw = await fetchSafe("Open-Meteo 5gg", omUrl, 6500);
+    if (!omRaw) return "Dati meteo non disponibili.";
 
-    let omTxt = "n/d";
-    if (omRaw) {
-      try {
-        const j = JSON.parse(omRaw);
-        const arr = Array.isArray(j) ? j : [j];
-        const names = ["Milano", "Reggio Calabria"];
-        omTxt = arr
-          .map((loc, i) => {
-            const c = loc.current?.temperature_2m ?? "n/d";
-            const hi = loc.daily?.temperature_2m_max?.[0] ?? "n/d";
-            const lo = loc.daily?.temperature_2m_min?.[0] ?? "n/d";
-            const pr = loc.daily?.precipitation_probability_max?.[0] ?? "n/d";
-            return (
-              (names[i] || "Area") +
-              ": " +
-              c +
-              "C (min " +
-              lo +
-              "C / max " +
-              hi +
-              "C, pioggia " +
-              pr +
-              "%)"
-            );
-          })
+    const j = JSON.parse(omRaw);
+    const arr = Array.isArray(j) ? j : [j];
+    const areas = ["Milano / Lombardia", "Reggio Calabria / Calabria"];
+
+    return arr
+      .map((loc, idx) => {
+        const label = areas[idx] || "Area";
+        const curTemp = loc.current?.temperature_2m ?? "n/d";
+        const dates = loc.daily?.time || [];
+        const maxs = loc.daily?.temperature_2m_max || [];
+        const mins = loc.daily?.temperature_2m_min || [];
+        const rains = loc.daily?.precipitation_probability_max || [];
+        const daysStr = dates
+          .map((d, i) => `${d}: min ${mins[i] ?? "?"}°C / max ${maxs[i] ?? "?"}°C (pioggia ${rains[i] ?? "?"}%)`)
           .join(" | ");
-      } catch {
-        omTxt = "errore dati";
-      }
-    }
-
-    const ilMeteoRaw = await fetchSafe("iLMeteo", "https://www.ilmeteo.it/meteo/Milano", 5000);
-    const ilMeteoTxt = ilMeteoRaw ? cleanText(ilMeteoRaw).slice(0, 700) : "n/d";
-
-    return "Open-Meteo: " + omTxt + "\niLMeteo: " + ilMeteoTxt;
+        return `${label} (attuale ${curTemp}°C) -> ${daysStr}`;
+      })
+      .join("\n");
   } catch {
     return "Dati meteo temporaneamente non disponibili.";
   }
@@ -256,54 +207,69 @@ async function getWeather() {
 
 async function collectSources() {
   const [
-    generalNews,
-    politicsNews,
-    worldEconNews,
+    politicsFeed,
+    geopoliticsFeed,
+    crimeFeed,
+    economyFeed,
     sportResultsFeed,
-    sportTvFull,
-    southWestMilanFeed,
+    sportTvFeed,
     calabriaFeed,
-    weather,
-    singles
+    southWestMilanFeed,
+    cinemaStreamingFeed,
+    musicFeed,
+    weatherFeed
   ] = await Promise.all([
     getRss(
-      "ANSA",
+      "Politica",
+      [
+        "https://www.ansa.it/sito/notizie/politica/politica_rss.xml",
+        "https://www.ilfattoquotidiano.it/feed/"
+      ],
+      8
+    ),
+    getRss(
+      "Geopolitica",
+      [
+        "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml",
+        "https://xml2.corriereobjects.it/rss/esteri.xml"
+      ],
+      8
+    ),
+    getRss(
+      "Cronaca",
       [
         "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml",
-        "https://www.ansa.it/sito/ansait_rss.xml",
         "https://www.rainews.it/rss/togg"
       ],
-      6
+      8
     ),
     getRss(
-      "Fatto Quotidiano",
+      "Economia e Mercati",
       [
-        "https://www.ilfattoquotidiano.it/feed/",
-        "https://www.ansa.it/sito/notizie/politica/politica_rss.xml"
+        "https://www.ansa.it/sito/notizie/economia/economia_rss.xml",
+        "https://xml2.corriereobjects.it/rss/economia.xml"
       ],
-      6
+      8
     ),
     getRss(
-      "Corriere",
-      [
-        "https://xml2.corriereobjects.it/rss/homepage.xml",
-        "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml",
-        "https://www.ansa.it/sito/notizie/economia/economia_rss.xml"
-      ],
-      6
-    ),
-    getRss(
-      "OA Sport Risultati",
+      "Risultati Sport",
       [
         "https://www.oasport.it/feed/",
-        "https://www.oasport.it/category/sport/feed/",
         "https://www.ansa.it/sito/notizie/sport/sport_rss.xml"
       ],
       18
     ),
-    getSportTvFull(),
+    getSportTvSources(),
     getRss(
-      "Giornale dei Navigli / Sud-Ovest",
+      "Calabria",
+      [
+        "https://www.lacnews24.it/feed/",
+        "https://www.ansa.it/calabria/notizie/calabria_rss.xml"
+      ],
+      10
+    ),
+    getRss(
+      "Sud-Ovest Milanese",
       [
         "https://giornaledeinavigli.it/feed/",
         "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml"
@@ -311,27 +277,29 @@ async function collectSources() {
       10
     ),
     getRss(
-      "LaC News24 / Calabria",
+      "Cinema e Serie TV",
       [
-        "https://www.lacnews24.it/feed/",
-        "https://www.ansa.it/calabria/notizie/calabria_rss.xml"
+        "https://www.movieplayer.it/rss/news/",
+        "https://www.comingsoon.it/rss/news/"
       ],
       10
     ),
-    getWeather(),
-    getSingles()
+    getMusicSources(),
+    getWeatherMultiDay()
   ]);
 
   return [
-    "### Notizie Generaliste\n" + generalNews,
-    "### Approfondimenti e Politica\n" + politicsNews,
-    "### Corriere e Scenari\n" + worldEconNews,
-    "### Risultati Giorno Precedente (Sport Vari)\n" + sportResultsFeed,
-    "### Programmazione TV Sportiva Completa\n" + sportTvFull,
-    "### Sud-Ovest Milanese (Giornale dei Navigli)\n" + southWestMilanFeed,
-    "### Calabria (LaC News24)\n" + calabriaFeed,
-    "### Meteo Lombardia e Calabria\n" + weather,
-    "### Classifiche Singoli\n" + singles
+    "### Politica e Sondaggi\n" + politicsFeed,
+    "### Geopolitica\n" + geopoliticsFeed,
+    "### Cronaca Italiana\n" + crimeFeed,
+    "### Finanza e Asset\n" + economyFeed,
+    "### Risultati Sportivi (Giorno Precedente)\n" + sportResultsFeed,
+    "### Programmazione TV Sportiva (Oggi)\n" + sportTvFeed,
+    "### Calabria (Notizie ed Eventi)\n" + calabriaFeed,
+    "### Sud-Ovest Milanese e Milano\n" + southWestMilanFeed,
+    "### Cinema e Serie TV\n" + cinemaStreamingFeed,
+    "### Musica e Classifiche\n" + musicFeed,
+    "### Meteo Oggi e Prossimi Giorni\n" + weatherFeed
   ].join("\n\n");
 }
 
@@ -377,37 +345,36 @@ function makePrompt(dateString, sourcesContext) {
   const schema = [
     "{",
     '  "dateString": "' + dateString + '",',
-    '  "editionNumber": "Edizione Quotidiana Autonoma",',
+    '  "editionNumber": "Edizione 19 Pagine",',
     '  "price": "Edizione Digitale Quotidiana",',
-    '  "frontPage": { "kicker": "...", "headline": "...", "deck": "...", "leadSummary": "...", "teasers": [{"page":2,"section":"...","title":"...","text":"..."}] },',
-    '  "politics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "positions": [{"side":"...","stance":"..."}], "objectiveVerdict": "..." },',
-    '  "geopolitics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "historicalContext": "...", "futureOutlook": "..." },',
-    '  "crime": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "timeline": ["...","...","..."], "judicialStatus": "..." },',
-    '  "economy": { "headline": "...", "deck": "...", "metrics": [{"label":"...","value":"...","delta":"..."}], "editorial": ["...","...","..."], "investmentThesis": "..." },',
-    '  "sportResults": { "dateRef": "...", "disciplines": [{"name":"...","detail":"..."}] },',
-    '  "sportYesterdayResults": { "title": "Risultati del Giorno Prima - Sport Vari", "dateRef": "...", "matches": [{"sport":"...","matchOrEvent":"...","result":"..."}] },',
-    '  "sportTv": { "sourceNote": "...", "events": [{"time":"...","sport":"...","event":"...","channel":"..."}] },',
-    '  "sportTvPage2": { "sourceNote": "...", "events": [{"time":"...","sport":"...","event":"...","channel":"..."}] },',
-    '  "southWestMilanNews": { "area": "Sud-Ovest Milanese / Navigli", "source": "Il Giornale dei Navigli", "headline": "...", "summary": "...", "articles": [{"title":"...","detail":"..."}] },',
-    '  "calabriaNews": { "area": "Calabria", "source": "LaC News24", "headline": "...", "summary": "...", "articles": [{"title":"...","detail":"..."}] },',
-    '  "eventsMilan": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },',
-    '  "eventsCalabria": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },',
-    '  "almanac": { "saint": {"name":"...","description":"..."}, "weather": {"lombardy":"...","calabria":"..."}, "horoscope": [{"sign":"...","text":"..."}] },',
-    '  "music": { "currentLabel": "...", "currentTop10": ["1. ..."], "decades": [{"year":"10 Anni Fa","songs":["1. ..."]},{"year":"20 Anni Fa","songs":["1. ..."]},{"year":"30 Anni Fa","songs":["1. ..."]}] }',
+    '  "frontPage": { "kicker": "...", "headline": "...", "deck": "...", "leadSummary": "...", "headlinesIndex": [{"page":2,"section":"...","title":"...","summary":"..."}] },',
+    '  "politics": { "page2Articles": [{"title":"...","deck":"...","body":["...","..."]}], "page3Articles": [{"title":"...","deck":"...","body":["...","..."]}], "partiesAnalysis": [{"partyOrSide":"...","analysis":"..."}], "pollsOverview": "..." },',
+    '  "geopolitics": { "page4Articles": [{"title":"...","deck":"...","causes":"...","currentEvents":"...","outlook":"..."}], "page5Articles": [{"title":"...","deck":"...","causes":"...","currentEvents":"...","outlook":"..."}] },',
+    '  "crime": { "page6Articles": [{"title":"...","deck":"...","body":["...","..."],"investigationStatus":"..."}], "page7Articles": [{"title":"...","deck":"...","body":["...","..."],"investigationStatus":"..."}] },',
+    '  "finance": { "assetsOverview": [{"category":"Borse | ETF | Valute | Cripto | Materie Prime | Investimenti","status":"...","delta":"...","note":"..."}], "page8Analysis": ["...","..."], "page9Analysis": ["...","..."], "spotlightAsset": {"name":"...","whyPerformant":"...","keyRisks":"..."} },',
+    '  "sports": { "yesterdayDateRef": "...", "yesterdayResultsTable": [{"sport":"...","eventMatch":"...","result":"...","status":"Finale"}], "tvDateRef": "...", "tvScheduleTable": [{"time":"...","sport":"...","event":"...","channel":"..."}] },',
+    '  "calabria": { "page12News": [{"title":"...","detail":"..."}], "page13Events": [{"title":"...","kind":"Gratuito | A pagamento","whenWhere":"...","detail":"..."}] },',
+    '  "milanSouthWest": { "page14SouthWestNews": [{"title":"...","detail":"..."}], "page15Events": [{"area":"Sud-Ovest / Milano / Hinterland","title":"...","kind":"Gratuito | A pagamento","whenWhere":"...","detail":"..."}] },',
+    '  "screen": { "page16Releases": [{"title":"...","format":"Film | Serie TV","platformOrCinema":"...","releaseDate":"...","reviewVerdict":"..."}], "page17Releases": [{"title":"...","format":"Film | Serie TV","platformOrCinema":"...","releaseDate":"...","reviewVerdict":"..."}] },',
+    '  "music": { "top20Italian": ["1. ..."], "chart10YearsAgo": ["1. ..."], "chart20YearsAgo": ["1. ..."], "chart30YearsAgo": ["1. ..."] },',
+    '  "almanac": { "saintOfDay": {"name":"...","note":"..."}, "weather": {"todayLombardy":"...","todayCalabria":"...","nextDays":"..."}, "horoscope": [{"sign":"...","score":".../10","text":"..."}] }',
     "}"
   ].join("\n");
 
   return [
-    'Sei il direttore di "Clark Today". Prepara l\'edizione aggiornata a: ' + dateString + ".",
-    "Usa le fonti raccolte in fondo per ciascuna sezione:",
-    "- Notizie ed editoriali: basati su ANSA, Fatto Quotidiano e Corriere (e alternative).",
-    '- Risultati del giorno prima su sport vari ("sportYesterdayResults"): elenca quanti piu risultati finali reali delle ultime 24 ore su vari sport (senza cronache o commenti lunghi), indicando disciplina, gara/evento e risultato finale.',
-    '- Programmazione TV sportiva completa ("sportTv" e "sportTvPage2"): estrai dalle fonti TV raccolte gli eventi in programma oggi con orario, disciplina, evento e canale/piattaforma (usa "Da verificare" solo se il canale non e indicato nella fonte); non inventare eventi o orari. Se ci sono molti eventi, metti i primi 12-15 in "sportTv.events" e i successivi in "sportTvPage2.events", altrimenti lascia "sportTvPage2.events" vuoto [].',
-    '- Sud-Ovest Milanese ("southWestMilanNews"): basati su Il Giornale dei Navigli (e alternative locali) per le notizie del Sud-Ovest milanese.',
-    '- Calabria ("calabriaNews"): basati su LaC News24 (e alternative regionali) per le notizie piu importanti della Calabria.',
-    "- Eventi locali su Milano e Calabria: senza date passate.",
-    '- Meteo ("almanac.weather"): basati sui dati meteo forniti per Lombardia e Calabria.',
-    '- Musica ("music"): mostra SOLO singoli (titolo singolo + artista), MAI album o compilation.',
+    'Sei il direttore di "Clark Today". Prepara l\'edizione completa a 19 pagine aggiornata a: ' + dateString + ".",
+    "Usa esclusivamente i fatti e le fonti fornite qui sotto, senza inventare dati non presenti; indica 'Da verificare' quando manca un dettaglio.",
+    "- Pagina 1 (frontPage): prima pagina classica con titolo principale e indice dei principali titoli delle pagine interne (headlinesIndex).",
+    "- Pagine 2-3 (politics): temi politici italiani, analisi degli schieramenti (partiesAnalysis) e quadro sondaggi (pollsOverview).",
+    "- Pagine 4-5 (geopolitics): eventi internazionali con analisi esplicita di cause, eventi correnti e prospettive future.",
+    "- Pagine 6-7 (crime): cronaca italiana con racconto dei casi e stato delle inchieste.",
+    "- Pagine 8-9 (finance): borse, ETF, valute, criptovalute, materie prime, investimenti e approfondimento sull'asset più performante in prospettiva (spotlightAsset).",
+    "- Pagine 10-11 (sports): risultati del giorno prima in forma tabellare in stile Diretta.it (yesterdayResultsTable) e programma TV sportivo di oggi in stile Simone Salvador (tvScheduleTable, orario, disciplina, evento, canale/piattaforma).",
+    "- Pagine 12-13 (calabria): notizie della Calabria e eventi (feste, concerti, opere teatrali...) gratuiti o a pagamento.",
+    "- Pagine 14-15 (milanSouthWest): notizie del Sud-Ovest milanese (Il Giornale dei Navigli) e eventi gratuiti o a pagamento a Milano e hinterland.",
+    "- Pagine 16-17 (screen): serie TV e film in uscita oggi e nei prossimi giorni su streaming e cinema, con giudizio delle recensioni.",
+    "- Pagina 18 (music): top 20 brani italiani del momento (solo singoli) e classifiche dei brani più ascoltati 10, 20 e 30 anni fa.",
+    "- Pagina 19 (almanac): oroscopo del giorno con punteggio (es. 8/10), meteo di oggi e dei giorni futuri, e santo del giorno.",
     "",
     "Restituisci SOLO JSON valido (senza ```json) con questa struttura:",
     "",
@@ -462,16 +429,14 @@ async function run() {
   }
 
   const jsonEnd = jsonStart + endMatch.index;
-  const afterStart = html.slice(jsonEnd);
-
   html =
     html.slice(0, jsonStart) +
     JSON.stringify(parsed, null, 2) +
     ";" +
-    afterStart;
+    html.slice(jsonEnd);
 
   fs.writeFileSync("index.html", html, "utf8");
-  console.log("index.html aggiornato con successo.");
+  console.log("index.html aggiornato con successo (schema 19 pagine).");
 }
 
 run().catch((err) => {
