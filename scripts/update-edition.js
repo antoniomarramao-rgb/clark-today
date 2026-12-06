@@ -1,9 +1,9 @@
 const fs = require("fs");
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function cleanText(str = "") {
-  return str
+function cleanText(s = "") {
+  return s
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -21,200 +21,166 @@ function cleanText(str = "") {
 
 function parseRssItems(xmlText, limit = 6) {
   const items = [];
-  const itemMatches =
+  const blocks =
     xmlText.match(/<item[\s\S]*?<\/item>/gi) ||
     xmlText.match(/<entry[\s\S]*?<\/entry>/gi) ||
     [];
 
-  for (const block of itemMatches.slice(0, limit)) {
-    const titleMatch = block.match(/<title[\s\S]*?>([\s\S]*?)<\/title>/i);
-    const descMatch =
-      block.match(/<description[\s\S]*?>([\s\S]*?)<\/description>/i) ||
-      block.match(/<summary[\s\S]*?>([\s\S]*?)<\/summary>/i);
-    const dateMatch =
-      block.match(/<pubDate[\s\S]*?>([\s\S]*?)<\/pubDate>/i) ||
-      block.match(/<updated[\s\S]*?>([\s\S]*?)<\/updated>/i);
+  for (const b of blocks.slice(0, limit)) {
+    const t = b.match(/<title[\s\S]*?>([\s\S]*?)<\/title>/i);
+    const d =
+      b.match(/<description[\s\S]*?>([\s\S]*?)<\/description>/i) ||
+      b.match(/<summary[\s\S]*?>([\s\S]*?)<\/summary>/i);
+    const p =
+      b.match(/<pubDate[\s\S]*?>([\s\S]*?)<\/pubDate>/i) ||
+      b.match(/<updated[\s\S]*?>([\s\S]*?)<\/updated>/i);
 
-    const title = cleanText(titleMatch?.[1] || "");
-    const description = cleanText(descMatch?.[1] || "").slice(0, 180);
-    const pubDate = cleanText(dateMatch?.[1] || "");
-
-    if (title) {
-      items.push({ title, description, pubDate });
-    }
+    const title = cleanText(t?.[1] || "");
+    const desc = cleanText(d?.[1] || "").slice(0, 180);
+    const pubDate = cleanText(p?.[1] || "");
+    if (title) items.push({ title, desc, pubDate });
   }
   return items;
 }
 
-async function fetchUrlSafe(name, url, timeoutMs = 9000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
+async function fetchSafe(label, url, timeoutMs = 9000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
-      signal: controller.signal,
+      signal: ctrl.signal,
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; ClarkTodayBot/1.0)",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "it-IT,it;q=0.9,en;q=0.8"
       }
     });
-
     if (!res.ok) {
-      console.warn(`[${name}] HTTP ${res.status}`);
+      console.warn("[" + label + "] HTTP " + res.status);
       return null;
     }
     return await res.text();
-  } catch (err) {
-    console.warn(`[${name}] Errore/timeout: ${err.message}`);
+  } catch (e) {
+    console.warn("[" + label + "] " + e.message);
     return null;
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function collectRssWithFallback(name, urls, limit = 6) {
-  for (const url of urls) {
-    const raw = await fetchUrlSafe(name, url);
+async function getRss(label, urls, limit = 6) {
+  for (const u of urls) {
+    const raw = await fetchSafe(label, u);
     if (raw) {
-      const items = parseRssItems(raw, limit);
-      if (items.length > 0) {
-        console.log(`[${name}] ${items.length} voci da ${url}`);
-        return items
+      const list = parseRssItems(raw, limit);
+      if (list.length > 0) {
+        console.log("[" + label + "] " + list.length + " voci");
+        return list
           .map(
-            (it, i) =>
-              `${i + 1}. [${it.pubDate || "recente"}] ${it.title}${
-                it.description ? ` - ${it.description}` : ""
-              }`
+            (it, idx) =>
+              idx + 1 + ". [" + (it.pubDate || "recente") + "] " + it.title + (it.desc ? " - " + it.desc : "")
           )
           .join("\n");
       }
     }
   }
-  return "Nessun feed RSS disponibile.";
+  return "Feed RSS non disponibile.";
 }
 
-function extractSportTvLines(htmlText, maxLines = 35) {
-  const cleaned = cleanText(htmlText);
-  const timeMatches =
-    cleaned.match(/(?:^|\s)([01]?\d|2[0-3]):[0-5]\d\b[^0-9]{10,140}/g) || [];
-  const unique = [...new Set(timeMatches.map((s) => s.trim()))].slice(0, maxLines);
-  return unique.length >= 5 ? unique.join("\n") : cleaned.slice(0, 1800);
+function getSportTvLines(html) {
+  const txt = cleanText(html);
+  const m = txt.match(/(?:^|\s)([01]?\d|2[0-3]):[0-5]\d\b[^0-9]{10,140}/g) || [];
+  const uniq = [...new Set(m.map((x) => x.trim()))].slice(0, 35);
+  return uniq.length >= 5 ? uniq.join("\n") : txt.slice(0, 1800);
 }
 
-async function collectSportTv() {
-  const urls = [
-    "https://guidatv.quotidiano.net/sport/oggi/",
-    "https://www.simonesalvador.it/"
-  ];
-
-  for (const url of urls) {
-    const raw = await fetchUrlSafe("Sport TV", url);
+async function getSportTv() {
+  const urls = ["https://guidatv.quotidiano.net/sport/oggi/", "https://www.simonesalvador.it/"];
+  for (const u of urls) {
+    const raw = await fetchSafe("Sport TV", u);
     if (raw) {
-      const extracted = extractSportTvLines(raw, 35);
-      if (extracted.length > 100) {
-        console.log(`[Sport TV] Dati estratti da ${url}`);
-        return `[Fonte: ${url}]\n${extracted}`;
+      const out = getSportTvLines(raw);
+      if (out.length > 100) {
+        console.log("[Sport TV] OK da " + u);
+        return "[Fonte: " + u + "]\n" + out;
       }
     }
   }
-  return "Palinsesto TV sportivo non accessibile.";
+  return "Palinsesto TV sportivo non disponibile.";
 }
 
-function extractSinglesLines(htmlText, maxLines = 35) {
-  const rowMatches = htmlText.match(/<tr[\s\S]*?<\/tr>/gi) || [];
-  const rows = rowMatches
-    .map((tr) => cleanText(tr))
-    .filter((txt) => txt.length > 8 && txt.length < 180)
-    .slice(0, maxLines);
-
-  return rows.length >= 5 ? rows.join("\n") : cleanText(htmlText).slice(0, 1800);
+function getSinglesLines(html) {
+  const rows = html.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  const cleanRows = rows
+    .map((r) => cleanText(r))
+    .filter((t) => t.length > 8 && t.length < 180)
+    .slice(0, 35);
+  return cleanRows.length >= 5 ? cleanRows.join("\n") : cleanText(html).slice(0, 1800);
 }
 
-async function collectSinglesCharts() {
-  const sources = [
+async function getSingles() {
+  const srcs = [
     { name: "Billboard Singoli", url: "https://charts.billboard.it/" },
     { name: "Kworb iTunes Singoli", url: "https://kworb.net/charts/itunes/it.html" },
     { name: "Hit Parade Italia", url: "https://www.hitparadeitalia.it/" }
   ];
-
-  const blocks = [];
-  for (const src of sources) {
-    const raw = await fetchUrlSafe(src.name, src.url);
+  const parts = [];
+  for (const s of srcs) {
+    const raw = await fetchSafe(s.name, s.url);
     if (raw) {
-      const snippet = extractSinglesLines(raw, 30);
-      if (snippet.length > 80) {
-        console.log(`[${src.name}] Dati estratti`);
-        blocks.push(`[${src.name}]\n${snippet}`);
+      const snip = getSinglesLines(raw);
+      if (snip.length > 80) {
+        console.log("[" + s.name + "] OK");
+        parts.push("[" + s.name + "]\n" + snip);
       }
     }
   }
-
-  return blocks.length > 0 ? blocks.join("\n\n") : "Classifiche singoli non disponibili.";
+  return parts.length > 0 ? parts.join("\n\n") : "Classifiche singoli non disponibili.";
 }
 
-async function collectHtmlWithFallback(name, urls, maxChars = 1500) {
-  for (const url of urls) {
-    const raw = await fetchUrlSafe(name, url);
-    if (raw) {
-      const text = cleanText(raw).slice(0, maxChars);
-      if (text.length > 150) {
-        console.log(`[${name}] Estratto ${text.length} car.`);
-        return `[Fonte: ${url}]\n${text}`;
-      }
-    }
-  }
-  return "Contenuto HTML non accessibile.";
-}
+async function getWeather() {
+  const ilMeteoRaw = await fetchSafe("iLMeteo", "https://www.ilmeteo.it/meteo/Milano");
+  const ilMeteoTxt = ilMeteoRaw ? cleanText(ilMeteoRaw).slice(0, 900) : "n/d";
 
-async function collectWeatherWithFallback() {
-  const ilMeteoText = await collectHtmlWithFallback(
-    "Meteo iLMeteo",
-    ["https://www.ilmeteo.it/meteo/Milano", "https://www.ilmeteo.it/meteo/Reggio+Calabria"],
-    900
-  );
-
-  const openMeteoUrl =
+  const omUrl =
     "https://api.open-meteo.com/v1/forecast?latitude=45.4642,38.1113&longitude=9.1900,15.6473&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe/Rome";
-  const openMeteoRaw = await fetchUrlSafe("Meteo Open-Meteo", openMeteoUrl);
+  const omRaw = await fetchSafe("Open-Meteo", omUrl);
 
-  let openMeteoSummary = "Open-Meteo non disponibile.";
-  if (openMeteoRaw) {
+  let omTxt = "n/d";
+  if (omRaw) {
     try {
-      const json = JSON.parse(openMeteoRaw);
-      const list = Array.isArray(json) ? json : [json];
-      const labels = ["Milano (Lombardia)", "Reggio Calabria (Calabria)"];
-      openMeteoSummary = list
-        .map((loc, idx) => {
-          const area = labels[idx] || `Area ${idx + 1}`;
-          const currTemp = loc.current?.temperature_2m;
-          const maxT = loc.daily?.temperature_2m_max?.[0];
-          const minT = loc.daily?.temperature_2m_min?.[0];
-          const rainProb = loc.daily?.precipitation_probability_max?.[0];
-          return `${area}: ${currTemp ?? "n/d"}C, min ${minT ?? "n/d"}C / max ${maxT ?? "n/d"}C, pioggia ${rainProb ?? "n/d"}%.`;
+      const j = JSON.parse(omRaw);
+      const arr = Array.isArray(j) ? j : [j];
+      const names = ["Milano", "Reggio Calabria"];
+      omTxt = arr
+        .map((loc, i) => {
+          const c = loc.current?.temperature_2m ?? "n/d";
+          const hi = loc.daily?.temperature_2m_max?.[0] ?? "n/d";
+          const lo = loc.daily?.temperature_2m_min?.[0] ?? "n/d";
+          const pr = loc.daily?.precipitation_probability_max?.[0] ?? "n/d";
+          return (names[i] || "Area") + ": " + c + "C (min " + lo + "C / max " + hi + "C, pioggia " + pr + "%)";
         })
         .join(" | ");
     } catch {
-      openMeteoSummary = "Errore parsing Open-Meteo.";
+      omTxt = "errore dati";
     }
   }
-
-  return `Open-Meteo: ${openMeteoSummary}\niLMeteo: ${ilMeteoText}`;
+  return "Open-Meteo: " + omTxt + "\niLMeteo: " + ilMeteoTxt;
 }
 
-async function collectAllSources() {
+async function collectSources() {
   const [
-    ansaGeneral,
-    fattoQuotidiano,
-    corriere,
-    oaSport,
-    sportTvData,
-    giornaleNavigli,
-    quotidianoCalabria,
-    weatherSummary,
-    singlesChartsData
+    generalNews,
+    politicsNews,
+    worldEconNews,
+    sportPrevDay,
+    sportTv,
+    milanLocal,
+    calabriaLocal,
+    weather,
+    singles
   ] = await Promise.all([
-    collectRssWithFallback(
+    getRss(
       "ANSA",
       [
         "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml",
@@ -223,7 +189,7 @@ async function collectAllSources() {
       ],
       6
     ),
-    collectRssWithFallback(
+    getRss(
       "Fatto Quotidiano",
       [
         "https://www.ilfattoquotidiano.it/feed/",
@@ -231,7 +197,7 @@ async function collectAllSources() {
       ],
       6
     ),
-    collectRssWithFallback(
+    getRss(
       "Corriere",
       [
         "https://xml2.corriereobjects.it/rss/homepage.xml",
@@ -240,7 +206,7 @@ async function collectAllSources() {
       ],
       6
     ),
-    collectRssWithFallback(
+    getRss(
       "OA Sport",
       [
         "https://www.oasport.it/feed/",
@@ -249,8 +215,8 @@ async function collectAllSources() {
       ],
       8
     ),
-    collectSportTv(),
-    collectRssWithFallback(
+    getSportTv(),
+    getRss(
       "Giornale dei Navigli",
       [
         "https://giornaledeinavigli.it/feed/",
@@ -258,7 +224,7 @@ async function collectAllSources() {
       ],
       6
     ),
-    collectRssWithFallback(
+    getRss(
       "Quotidiano Calabria",
       [
         "https://www.quotidianodelsud.it/calabria/feed/",
@@ -266,57 +232,142 @@ async function collectAllSources() {
       ],
       6
     ),
-    collectWeatherWithFallback(),
-    collectSinglesCharts()
+    getWeather(),
+    getSingles()
   ]);
 
   return [
-    `### Notizie Generaliste\n${ansaGeneral}`,
-    `### Approfondimenti e Politica\n${fattoQuotidiano}`,
-    `### Corriere e Scenari\n${corriere}`,
-    `### Risultati Giorno Precedente\n${oaSport}`,
-    `### Programmazione TV Sportiva\n${sportTvData}`,
-    `### Eventi e Cronache Milano/Navigli\n${giornaleNavigli}`,
-    `### Eventi e Cronache Calabria\n${quotidianoCalabria}`,
-    `### Meteo Lombardia e Calabria\n${weatherSummary}`,
-    `### Classifiche Singoli\n${singlesChartsData}`
+    "### Notizie Generaliste\n" + generalNews,
+    "### Approfondimenti e Politica\n" + politicsNews,
+    "### Corriere e Scenari\n" + worldEconNews,
+    "### Risultati Giorno Precedente\n" + sportPrevDay,
+    "### Programmazione TV Sportiva\n" + sportTv,
+    "### Eventi e Cronache Milano/Navigli\n" + milanLocal,
+    "### Eventi e Cronache Calabria\n" + calabriaLocal,
+    "### Meteo Lombardia e Calabria\n" + weather,
+    "### Classifiche Singoli\n" + singles
   ].join("\n\n");
 }
 
-async function callGeminiWithRetry(models, prompt, apiKey, retriesPerModel = 2) {
-  let lastError = null;
+async function callGemini(models, prompt, apiKey, retries = 2) {
+  let lastErr = new Error("Errore Gemini API");
+  for (const model of models) {
+    const url =
+      "https://generativelanguage.googleapis.com/v1beta/models/" +
+      model +
+      ":generateContent?key=" +
+      encodeURIComponent(apiKey);
 
-  for (const modelName of models) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`;
-
-    for (let attempt = 1; attempt <= retriesPerModel; attempt++) {
+    for (let i = 1; i <= retries; i++) {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
       });
-
       const data = await res.json();
       if (res.ok) {
-        console.log(`OK da ${modelName} (tentativo ${attempt})`);
+        console.log("OK da " + model + " (tentativo " + i + ")");
         return data;
       }
-
-      const message = data.error?.message || "Errore Gemini API";
-      lastError = new Error(message);
-
-      const isTemporaryLoad =
+      const msg = data.error?.message || "Errore API";
+      lastErr = new Error(msg);
+      const busy =
         res.status === 503 ||
         res.status === 429 ||
-        /high demand|overloaded|try again later|temporarily/i.test(message);
+        /high demand|overloaded|try again later|temporarily/i.test(msg);
+      if (busy) {
+        const wait = i * 15000;
+        console.warn("[" + model + "] Picco carico. Attesa " + wait / 1000 + "s...");
+        await sleep(wait);
+        continue;
+      }
+      break;
+    }
+  }
+  throw lastErr;
+}
 
-      if (isTemporaryLoad) {
-        const waitMs = attempt * 15000;
-        console.warn(`[${modelName}] Picco carico (${message}). Attesa ${waitMs / 1000}s...`);
+function makePrompt(dateString, sourcesContext) {
+  const schema = [
+    "{",
+    '  "dateString": "' + dateString + '",',
+    '  "editionNumber": "Edizione Quotidiana Autonoma",',
+    '  "price": "Edizione Digitale Quotidiana",',
+    '  "frontPage": { "kicker": "...", "headline": "...", "deck": "...", "leadSummary": "...", "teasers": [{"page":2,"section":"...","title":"...","text":"..."}] },',
+    '  "politics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "positions": [{"side":"...","stance":"..."}], "objectiveVerdict": "..." },',
+    '  "geopolitics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "historicalContext": "...", "futureOutlook": "..." },',
+    '  "crime": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "timeline": ["...","...","..."], "judicialStatus": "..." },',
+    '  "economy": { "headline": "...", "deck": "...", "metrics": [{"label":"...","value":"...","delta":"..."}], "editorial": ["...","...","..."], "investmentThesis": "..." },',
+    '  "sportResults": { "dateRef": "...", "disciplines": [{"name":"...","detail":"..."}] },',
+    '  "sportTv": { "sourceNote": "...", "events": [{"time":"...","sport":"...","event":"...","channel":"..."}] },',
+    '  "eventsMilan": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },',
+    '  "eventsCalabria": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },',
+    '  "almanac": { "saint": {"name":"...","description":"..."}, "weather": {"lombardy":"...","calabria":"..."}, "horoscope": [{"sign":"...","text":"..."}] },',
+    '  "music": { "currentLabel": "...", "currentTop10": ["1. ..."], "decades": [{"year":"10 Anni Fa","songs":["1. ..."]},{"year":"20 Anni Fa","songs":["1. ..."]},{"year":"30 Anni Fa","songs":["1. ..."]}] }',
+    "}"
+  ].join("\n");
+
+  return [
+    'Sei il direttore di "Clark Today". Prepara l\'edizione aggiornata a: ' + dateString + ".",
+    "Usa le fonti raccolte in fondo per ciascuna sezione:",
+    "- Notizie ed editoriali: basati su ANSA, Fatto Quotidiano e Corriere (e alternative).",
+    '- Risultati del giorno prima ("sportResults"): basati su OA Sport o alternative, privilegiando la giornata precedente a ' + dateString + ".",
+    '- Programmazione TV sportiva di oggi ("sportTv"): estrai orari, eventi e canali presenti; se mancano, scrivi "Da verificare" senza inventare.',
+    "- Eventi/cronache su Milano/Navigli e Calabria: basati sulle fonti locali e alternative, evitando date passate.",
+    '- Meteo ("almanac.weather"): basati sui dati meteo forniti per Lombardia e Calabria.',
+    '- Musica ("music"): mostra SOLO singoli (titolo singolo + artista), MAI album o compilation. In "currentTop10" metti 10 singoli attuali; nei decenni (10, 20 e 30 anni fa) metti singoli iconici di quegli anni.',
+    "",
+    "Non inventare orari TV o punteggi non presenti nelle fonti.",
+    "Restituisci SOLO JSON valido (senza ```json) con questa struttura:",
+    "",
+    schema,
+    "",
+    "FONTI RACCOLTE:",
+    sourcesContext
+  ].join("\n");
+}
+
+async function run() {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("GEMINI_API_KEY mancante.");
+  }
+  const nowIt = new Date().toLocaleDateString("it-IT", {
+    timeZone: "Europe/Rome",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+  const dateString = nowIt.charAt(0).toUpperCase() + nowIt.slice(1);
+  const sourcesContext = await collectSources();
+  const prompt = makePrompt(dateString, sourcesContext);
+  const data = await callGemini(["gemini-3.8-flash", "gemini-3.6-flash"], prompt, process.env.GEMINI_API_KEY, 2);
+
+  const rawText = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+  const match = rawText.match(/\{[\s\S]*\}/);
+  if (!match) {
+    throw new Error("JSON non valido dal modello.");
+  }
+
+  const parsed = JSON.parse(match[0]);
+  let html = fs.readFileSync("index.html", "utf8");
+  const markerStart = "const DEFAULT_EDITION = ";
+  const markerEnd = ";\n\n    const PAGE_NAMES = ";
+  const startIdx = html.indexOf(markerStart);
+  const endIdx = html.indexOf(markerEnd);
+  if (startIdx === -1 || endIdx === -1) {
+    throw new Error("Marcatori non trovati in index.html");
+  }
+
+  html = html.slice(0, startIdx + markerStart.length) + JSON.stringify(parsed, null, 2) + html.slice(endIdx);
+  fs.writeFileSync("index.html", html, "utf8");
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+e}] Picco carico (${message}). Attesa ${waitMs / 1000}s...`);
         await sleep(waitMs);
         continue;
       }
