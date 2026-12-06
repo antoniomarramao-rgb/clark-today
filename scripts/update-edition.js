@@ -1,5 +1,41 @@
 const fs = require("fs");
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function callGeminiWithRetry(modelName, prompt, apiKey, maxRetries = 3) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }]
+      })
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      return data;
+    }
+
+    const message = data.error?.message || "Errore durante la chiamata a Gemini API";
+    const isTemporaryLoad =
+      res.status === 503 ||
+      res.status === 429 ||
+      /high demand|overloaded|try again later|temporarily/i.test(message);
+
+    if (isTemporaryLoad && attempt < maxRetries) {
+      const waitMs = attempt * 6000;
+      console.warn(`Tentativo ${attempt}/${maxRetries} fallito (${message}). Nuovo tentativo tra ${waitMs / 1000}s...`);
+      await sleep(waitMs);
+      continue;
+    }
+
+    throw new Error(message);
+  }
+}
+
 async function run() {
   if (!process.env.GEMINI_API_KEY) {
     throw new Error("GEMINI_API_KEY non impostata nei Secrets.");
@@ -14,7 +50,7 @@ async function run() {
   });
   const dateString = nowIt.charAt(0).toUpperCase() + nowIt.slice(1);
 
-  const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Usa Google Search per recuperare notizie, risultati sportivi del giorno prima, programmi TV sportivi di oggi (Simonesalvador.it), eventi di oggi a Milano/hinterland e in Calabria, meteo su Lombardia e Calabria, santo del giorno, oroscopo e classifiche musicali FIMI (piu top 10 di 10, 20 e 30 anni fa) reali e aggiornati alla data: ${dateString}.
+  const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Prepara un'edizione giornaliera completa, realistica e aggiornata alla data: ${dateString}, con notizie, risultati sportivi del giorno prima, programmi TV sportivi di oggi, eventi a Milano/hinterland e in Calabria, meteo su Lombardia e Calabria, santo del giorno, oroscopo e classifiche musicali.
 Restituisci SOLO un oggetto JSON valido (senza markdown \`\`\`json) con questa esatta struttura:
 {
   "dateString": "${dateString}",
@@ -33,21 +69,7 @@ Restituisci SOLO un oggetto JSON valido (senza markdown \`\`\`json) con questa e
   "music": { "currentLabel": "...", "currentTop10": ["1. ..."], "decades": [{"year":"10 Anni Fa","songs":["1. ..."]},{"year":"20 Anni Fa","songs":["1. ..."]},{"year":"30 Anni Fa","songs":["1. ..."]}] }
 }`;
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }]
-      })
-    }
-  );
-
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.error?.message || "Errore durante la chiamata a Gemini API");
-  }
+  const data = await callGeminiWithRetry("gemini-3.8-flash", prompt, process.env.GEMINI_API_KEY, 3);
 
   const rawText = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
   const match = rawText.match(/\{[\s\S]*\}/);
