@@ -521,24 +521,24 @@
 
   <footer class="bottom-nav">
     <button class="btn" id="prevBtn" onclick="changePage(-1)">← Prec.</button>
-    <span id="pageIndicator">Pagina 1 di 11</span>
+    <span id="pageIndicator">Pagina 1 di 15</span>
     <button class="btn" id="nextBtn" onclick="changePage(1)">Succ. →</button>
   </footer>
 
-  <!-- Modale Generazione Live con Google Search Grounding -->
+  <!-- Modale Generazione Live -->
   <div class="modal-backdrop" id="aiModal">
     <div class="modal">
       <h3>Genera Edizione Aggiornata</h3>
-      <p>Inserisci la tua <strong>Gemini API Key</strong> gratuita (Google AI Studio). L'app attiverà automaticamente <strong>Google Search live</strong> per recuperare notizie, risultati sportivi, eventi e classifiche reali del giorno.</p>
+      <p>Inserisci la tua <strong>Gemini API Key</strong> gratuita (Google AI Studio) per generare una nuova edizione direttamente dal browser.</p>
       <label style="font-size:12px;font-weight:700;">Gemini API Key</label>
       <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
       <label style="font-size:12px;font-weight:700;">Data edizione (default: oggi)</label>
       <input type="text" id="dateInput" />
       <label style="font-size:12px;font-weight:700;">Focus extra opzionale</label>
-      <textarea id="focusInput" rows="2" placeholder="Es. Approfondisci la Serie A, gli eventi a Trezzano sul Naviglio o il mercato dei metalli..."></textarea>
+      <textarea id="focusInput" rows="2" placeholder="Es. Risultati sportivi di ieri, Sud-Ovest Milanese o Calabria..."></textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn" onclick="closeModal()">Chiudi</button>
-        <button class="btn btn-accent" id="generateBtn" onclick="generateLiveEdition()">Genera ora con Search</button>
+        <button class="btn btn-accent" id="generateBtn" onclick="generateLiveEdition()">Genera ora</button>
       </div>
       <div class="status-msg" id="aiStatus"></div>
     </div>
@@ -565,16 +565,16 @@
         "text": "Medici e infermieri protestano: straordinari record e carenza di organico minacciano l'assistenza."
       },
       {
-        "page": 3,
+        "page": 4,
         "section": "Cronaca Giudiziaria",
-        "title": "Caso Garlasco: nuovo filone",
-        "text": "Indagato dalla Procura di Pavia il generale Garofano per presunte false dichiarazioni."
+        "title": "Dramma a Ladispoli",
+        "text": "Fermato e confesso un 49enne per l'omicidio della madre nella notte."
       },
       {
-        "page": 4,
-        "section": "Sport Mondiali",
-        "title": "Pechino d'argento e bronzo",
-        "text": "Sara Curtis e Simone Cerasuolo salgono sul podio mondiale; beffa al fotofinish per Pilato."
+        "page": 7,
+        "section": "Sport Vari",
+        "title": "Risultati del giorno prima",
+        "text": "Tutti i verdetti e i punteggi finali delle ultime 24 ore su un'intera pagina dedicata."
       }
     ]
   },
@@ -582,818 +582,61 @@
     "headline": "La rivolta dei camici bianchi: «Così il Servizio Sanitario Nazionale muore»",
     "deck": "Oltre 60 organizzazioni scendono in piazza a Roma. I lavoratori denunciano turni massacranti: fino a un mese e mezzo di lavoro straordinario non retribuito o forzato.",
     "editorial": [
-      "La mobilitazione unitaria che ha portato a Roma decine di migliaia di operatori sanitari non è la solita vertenza di categoria, ma il sintomo conclamato di un sistema che regge soltanto sull'abnegazione personale dei propri lavoratori. Con un fabbisogno medio che impone fino a 250 ore di straordinario all'anno per ciascun professionista – l'equivalente di un mese e mezzo di lavoro aggiuntivo –, la tenuta del SSN ha superato da tempo il livello di guardia.",
-      "L'invecchiamento progressivo della popolazione e l'aumento delle cronicità richiedono un modello assistenziale radicalmente rinnovato e massicce assunzioni strutturali, non misure tampone o defiscalizzazioni parziali. I sindacati denunciano come le liste d'attesa e il ricorso al privato convenzionato siano il risultato diretto dell'impoverimento degli ospedali pubblici, sprovvisti di turnover e soffocati da vincoli di bilancio anacronistici.",
-      "Il governo si trova davanti a un bivio ineludibile: o si vara un piano straordinario di investimenti vincolato al capitale umano sanitario, sbloccando i tetti di spesa sul personale, o si certificherà la transizione de facto verso una sanità a doppio binario, in cui il diritto alla salute diventerà subordinato al censo del paziente."
+      "La mobilitazione unitaria che ha portato a Roma decine di migliaia di operatori sanitari non è la solita vertenza di categoria, ma il sintomo conclamato di un sistema che regge soltanto sull'abnegazione personale dei propri lavoratori.",
+      "L'invecchiamento progressivo della popolazione e l'aumento delle cronicità richiedono un modello assistenziale radicalmente rinnovato e massicce assunzioni strutturali, non misure tampone.",
+      "Il governo si trova davanti a un bivio: investire in modo stabile sul capitale umano sanitario oppure accettare una progressiva frammentazione del servizio pubblico."
     ],
     "positions": [
       {
         "side": "Sindacati e Medici",
-        "stance": "Chiedono lo sblocco immediato delle assunzioni, il rinnovo congruo dei contratti e la fine del ricorso sistematico a straordinari che mettono a rischio la sicurezza delle cure."
+        "stance": "Chiedono lo sblocco immediato delle assunzioni, il rinnovo congruo dei contratti e la riduzione del ricorso sistematico agli straordinari."
       },
       {
         "side": "Esecutivo e Ministero",
-        "stance": "Puntano sull'ottimizzazione delle risorse esistenti, sulle riforme del territorio e su incentivi economici mirati per le prestazioni aggiuntive nei reparti d'emergenza."
+        "stance": "Puntano sull'ottimizzazione delle risorse esistenti, sulle riforme del territorio e su incentivi mirati per i reparti critici."
       }
     ],
-    "objectiveVerdict": "I numeri oggettivi evidenziano una carenza strutturale di personale non più colmabile con le sole ore supplementari: senza un investimento espansivo sulle piante organiche, la qualità del servizio pubblico resterà compromessa."
+    "objectiveVerdict": "Senza un rafforzamento strutturale delle piante organiche, la tenuta del servizio pubblico resta esposta a forti tensioni operative."
   },
   "geopolitics": {
     "headline": "La cooperazione multilaterale alla prova delle emergenze umanitarie globali",
-    "deck": "Dalle piazze italiane ai vertici internazionali, cresce la mobilitazione per la protezione dei civili nelle aree di conflitto mediorientali.",
+    "deck": "Dalle piazze italiane ai vertici internazionali, cresce l'attenzione sulla protezione dei civili nelle aree di crisi.",
     "editorial": [
-      "Mentre la diplomazia internazionale arranca nella ricerca di corridoi stabili e cessate il fuoco duraturi, le manifestazioni della società civile europea continuano a porre al centro dell'agenda la salvaguardia delle popolazioni civili martoriate dai conflitti. La sfilata a Crotone con un drappo commemorativo per migliaia di minori vittime nella Striscia di Gaza testimonia una sensibilità pubblica sempre più esigente nei confronti delle cancellerie occidentali.",
-      "L'incapacità delle istituzioni internazionali di imporre il rispetto del diritto internazionale umanitario rivela l'obsolescenza dei meccanismi sanzionatori e di garanzia nati nel secondo dopoguerra. Il moltiplicarsi di teatri di crisi asimmetrici crea un cortocircuito normativo in cui le popolazioni inermi subiscono le conseguenze più drammatiche senza alcuna tutela effettiva.",
-      "La sfida per l'Unione Europea e per i partner atlantici risiede nella capacità di andare oltre gli aiuti emergenziali, delineando un orizzonte di de-escalation che leghi il supporto economico e politico a precisi parametri di protezione civile e rispetto della legalità internazionale."
+      "Mentre la diplomazia internazionale cerca corridoi stabili e tregue durature, le iniziative civili e istituzionali continuano a richiamare l'attenzione sulla tutela delle popolazioni civili.",
+      "Le crisi regionali e i conflitti prolungati evidenziano i limiti operativi dei meccanismi multilaterali quando mancano garanzie condivise di mediazione.",
+      "Per l'Europa la sfida resta coniugare sostegno umanitario, sicurezza energetica e coesione diplomatica."
     ],
-    "historicalContext": "La proliferazione di conflitti a ridosso dei confini comunitari ha acuito la frammentazione geopolitica globale, riducendo l'efficacia deterrente dell'ONU e delle corti di giustizia sovranazionali.",
-    "futureOutlook": "Nel breve periodo permarrà l'instabilità nei corridoi orientali, spingendo le diplomazie regionali a intensificare la mediazione bilaterale per scongiurare allargamenti regionali."
+    "historicalContext": "L'aumento delle tensioni regionali ha reso più complessi i negoziati multilaterali e accorciato gli orizzonti di stabilità strategica.",
+    "futureOutlook": "Nel breve periodo resteranno centrali i tavoli diplomatici bilaterali e le misure di contenimento umanitario."
   },
   "crime": {
     "headline": "Orrore a Ladispoli: 49enne uccide la madre a coltellate e viene bloccato in fuga",
-    "deck": "Il delitto consumato nella notte all'interno dell'abitazione familiare. L'uomo, con precedenti, è stato fermato dai carabinieri e ha confessato.",
+    "deck": "Il delitto consumato nella notte all'interno dell'abitazione familiare. L'uomo è stato fermato dai carabinieri e ha confessato.",
     "editorial": [
-      "Una tragica spirale di violenza domestica ha sconvolto la cittadina laziale di Ladispoli nelle prime ore della notte. Una donna è stata brutalmente assassinata a colpi di fendente all'interno del proprio appartamento. A toglierle la vita è stato il figlio quarantanovenne, già noto alle forze dell'ordine per precedenti di polizia.",
-      "L'intervento repentino dei Carabinieri ha consentito di intercettare l'uomo mentre cercava di allontanarsi dal luogo dell'aggressione. Bloccato e condotto in caserma per essere interrogato dal magistrato di turno, l'indagato è crollato ammettendo le proprie responsabilità davanti agli inquirenti.",
-      "La scientifica ha eseguito i rilievi sul luogo del delitto per accertare l'esatta dinamica dell'aggressione e rinvenire l'arma utilizzata. Restano da chiarire i motivi scatenanti del gesto estremo, verosimilmente maturato in un contesto di pregressi contrasti familiari e forte disagio sociale."
+      "Una tragedia familiare ha scosso Ladispoli nelle prime ore della notte con l'uccisione di una donna all'interno della propria abitazione.",
+      "L'intervento dei Carabinieri ha permesso di rintracciare il sospettato in fuga e di avviare gli accertamenti investigativi.",
+      "La scientifica ha svolto i rilievi sull'appartamento mentre l'autorità giudiziaria coordina gli atti d'indagine."
     ],
     "timeline": [
-      "Notte tra sabato e domenica: Scoppia l'aggressione nell'abitazione di Ladispoli; la vittima viene colpita a morte con varie coltellate.",
-      "Prime ore del mattino: I vicini allertano le forze dell'ordine dopo i rumori; i Carabinieri giungono sul posto e avviano le ricerche del sospettato.",
-      "Mattina di domenica: Il 49enne viene intercettato e fermato durante la fuga; portato in caserma, confessa l'omicidio davanti ai militari."
+      "Notte: Aggressione mortale nell'abitazione di Ladispoli.",
+      "Prime ore del mattino: Scattano le ricerche dei Carabinieri.",
+      "Mattina: Fermato il 49enne e raccolta la confessione."
     ],
-    "judicialStatus": "Il quarantanovenne è stato sottoposto a fermo di indiziato di delitto con l'accusa di omicidio volontario aggravato dal vincolo di parentela ed è a disposizione dell'autorità giudiziaria competente."
+    "judicialStatus": "L'uomo è stato sottoposto a fermo su disposizione dell'autorità giudiziaria per omicidio volontario aggravato."
   },
   "economy": {
     "headline": "Lavoro sommerso e controlli territoriali: blitz contro l'irregolarità nei poli sportivi",
-    "deck": "Cinque imprese sospese e 17 posizioni irregolari scoperte all'ippodromo di Agnano. Il contrasto al 'nero' resta prioritario per la legalità del mercato.",
+    "deck": "Cinque imprese sospese e 17 posizioni irregolari scoperte all'ippodromo di Agnano. Il contrasto al lavoro sommerso resta al centro dei controlli.",
     "metrics": [
       {
-        "label": "Attività sospese (Agnano)",
+        "label": "Attività sospese",
         "value": "5",
-        "delta": "+5"
+        "delta": "Controlli"
       },
       {
-        "label": "Lavoratori irregolari emersi",
+        "label": "Posizioni irregolari",
         "value": "17",
-        "delta": "+17"
+        "delta": "Emersione"
       },
       {
-        "label": "Ore straordinario/anno SSN",
-        "value": "250",
-        "delta": "+35%"
-      }
-    ],
-    "editorial": [
-      "L'operazione condotta dai Carabinieri all'ippodromo di Agnano a Napoli riaccende i riflettori sulla pervasività del lavoro sommerso all'interno delle grandi strutture ricreative e sportive. Il bilancio del blitz, che ha portato alla sospensione di cinque ditte e all'emersione di 17 dipendenti privi di regolare contratto, evidenzia come l'irregolarità sia ancora considerata da troppi operatori una leva impropria di compressione dei costi.",
-      "Il fenomeno del dumping contrattuale non soltanto calpesta i diritti previdenziali e la sicurezza dei prestatori d'opera, ma altera pesantemente le dinamiche di mercato penalizzando le imprese che operano nel pieno rispetto della normativa giuslavoristica e fiscale. Durante i controlli è stata inoltre sequestrata della sostanza stupefacente, a conferma di un degrado gestionale diffuso.",
-      "Per sanare queste sacche di illegalità occorre abbinare l'attività repressiva a un impianto di controlli preventivi digitalizzati e a un inasprimento delle sanzioni pecuniarie e interdittive, rendendo la conformità alle norme sul lavoro un prerequisito imprescindibile per l'accesso a concessioni e appalti pubblici."
-    ],
-    "investmentThesis": "Favorire investimenti in compliance aziendale, tracciabilità digitale del personale e sistemi di certificazione etica del lavoro, settori destinati a beneficiare di una regolamentazione sempre più stringente."
-  },
-  "sportResults": {
-    "dateRef": "Ultime 24 ore (Domenica 6 dicembre 2026)",
-    "disciplines": [
-      {
-        "name": "Nuoto - Mondiali vasca corta Pechino",
-        "detail": "50m rana M: Hüseyin Emre Sakci (Oro), Van Mathias (Argento), Simone Cerasuolo (Bronzo). 50m rana F: Benedetta Pilato chiude al 4° posto (a 0\"04 dal bronzo). 50m stile libero F: Sara Curtis vince il Bronzo. 50m stile libero M: Cameron McEvoy vince l'Oro; Leonardo Deplano lontano dal podio. 200m dorso M: Hubert Kós vince l'Oro con Record del Mondo (1'44\"40). Medagliere conclusivo: Stati Uniti 1° posto, Italia 7° posto con 10 medaglie totali."
-      },
-      {
-        "name": "Sci di fondo - Coppa del Mondo Trondheim",
-        "detail": "Skiathlon M: Johannes Høsflot Klæbo vince in volata; Davide Graz e Simone Daprà concludono entrambi nella Top 10."
-      },
-      {
-        "name": "Short Track - World Tour Pechino (Tappa 5)",
-        "detail": "Staffetta mista: Italia sul podio. 1500m M: caduta per Confortola. Staffetta maschile: Italia fuori dal podio."
-      },
-      {
-        "name": "Cricket - Qualifier Play-off Mondiali ODI 2027",
-        "detail": "Gara ufficiale: Namibia batte Italia (azzurri comunque in corsa per la qualificazione)."
-      }
-    ]
-  },
-  "sportTv": {
-    "sourceNote": "Guida TV ufficiale Quotidiano Sportivo / Palinsesti odierni del 6 dicembre 2026",
-    "events": [
-      {
-        "time": "08:40",
-        "sport": "Sport Vari",
-        "event": "Icarus Ultra",
-        "channel": "Cielo"
-      },
-      {
-        "time": "09:30",
-        "sport": "Sport Vari",
-        "event": "RaiSport Live Weekend",
-        "channel": "RaiSport"
-      },
-      {
-        "time": "11:50",
-        "sport": "Motori",
-        "event": "Drive Up",
-        "channel": "Da verificare"
-      },
-      {
-        "time": "12:25",
-        "sport": "Sport Invernali",
-        "event": "Alta Quota",
-        "channel": "Da verificare"
-      },
-      {
-        "time": "14:00",
-        "sport": "Sport & Ambiente",
-        "event": "E-Planet",
-        "channel": "Da verificare"
-      },
-      {
-        "time": "14:45",
-        "sport": "Calcio / Sport Vari",
-        "event": "Domenica Sportiva Pomeriggio",
-        "channel": "RaiSport"
-      },
-      {
-        "time": "18:00",
-        "sport": "Calcio",
-        "event": "UEFA Euro",
-        "channel": "Da verificare"
-      },
-      {
-        "time": "22:50",
-        "sport": "Calcio / Approfondimento",
-        "event": "Domenica Sportiva",
-        "channel": "Rai 2"
-      },
-      {
-        "time": "23:55",
-        "sport": "Calcio / Approfondimento",
-        "event": "Pressing - Nel cuore dello sport",
-        "channel": "Canale 5"
-      }
-    ]
-  },
-  "eventsMilan": {
-    "area": "Milano Città Metropolitana e Navigli",
-    "items": [
-      {
-        "type": "Cronaca",
-        "title": "Agguato a colpi di pistola a Cesano Boscone: 21enne gravissimo",
-        "detail": "Un giovane di 21 anni di nazionalità albanese è stato ferito da due proiettili sparati per strada nella serata di sabato; trasportato in ospedale in pericolo di vita, indagini in corso."
-      },
-      {
-        "type": "Sicurezza Urbana",
-        "title": "Maxi blitz in Stazione Centrale: 202 controlli e 9 accompagnati",
-        "detail": "Operazione interforze straordinaria nell'area dello scalo milanese e vie attigue; controllate oltre 200 persone ed emessi provvedimenti di espulsione e verifica."
-      },
-      {
-        "type": "Cultura & Feste",
-        "title": "Tradizione in Piazza Duomo: aperto il mercatino natalizio",
-        "detail": "Inaugurate le caratteristiche baite di legno con artigianato ed eccellenze gastronomiche attorno alla Cattedrale, accessibili tutti i giorni fino al 6 gennaio."
-      },
-      {
-        "type": "Hinterland & Navigli",
-        "title": "A Corsico si accende 'L'Incanto del Natale'",
-        "detail": "Lungo l'asse del Naviglio Grande al via gli allestimenti festivi con mongolfiera panoramica, albero monumentale e attrazioni per le famiglie."
-      }
-    ]
-  },
-  "eventsCalabria": {
-    "area": "Regione Calabria",
-    "items": [
-      {
-        "type": "Sociale",
-        "title": "Aperta a Catanzaro la nuova sede provinciale dell'Unicef",
-        "detail": "Inaugurato nel capoluogo regionale un presidio territoriale dedicato ai diritti dell'infanzia e delle giovani generazioni."
-      },
-      {
-        "type": "Memoria & Pace",
-        "title": "Crotone espone il sudario con 18mila nomi per Gaza",
-        "detail": "Centinaia di persone hanno sfilato in corteo per le vie della città reggendo il lungo telo commemorativo dei minori caduti nel conflitto."
-      },
-      {
-        "type": "Cronaca",
-        "title": "Rapina a mano armata in farmacia a Lamezia Terme",
-        "detail": "Malvivente in azione nel centro cittadino: minacciati i dipendenti e sottratto l'incasso prima di fuggire; caccia all'uomo della Polizia."
-      },
-      {
-        "type": "Legalità",
-        "title": "Castrovillari, sventata truffa telefonica: arrestati due giovani",
-        "detail": "Una signora di 70 anni intuisce l'inganno dopo una telefonata sospetta e avverte i figli; i carabinieri fermano in flagranza i responsabili."
-      },
-      {
-        "type": "Arte",
-        "title": "A Borgia in mostra i tesori dell'Accademia di San Luca",
-        "detail": "Aperta a Palazzo Mazza l'esposizione di 18 pregiate opere d'arte che rimarrà visitabile fino al 14 febbraio."
-      }
-    ]
-  },
-  "almanac": {
-    "saint": {
-      "name": "San Nicola di Myra (di Bari)",
-      "description": "Vescovo vissuto tra il III e il IV secolo, patrono di marinai, fanciulli e viaggiatori, modello universale di carità che ha ispirato la figura di Santa Claus."
-    },
-    "weather": {
-      "lombardy": "Milano e pianura: tempo stabile e soleggiato ma freddo. Minime rigide con gelate notturne a -2.9°C, massime pomeridiane fino a 8.6°C. Probabilità di precipitazioni nulla (0%), foschie nelle ore serali.",
-      "calabria": "Reggio Calabria e fascia ionica/tirrenica: cielo parzialmente nuvoloso con locali addensamenti costieri. Minime attorno a 12.3°C, massime fino a 15.9°C; rischio pioggia basso (5%) e venti moderati di scirocco/libeccio."
-    },
-    "horoscope": [
-      {
-        "sign": "Ariete",
-        "text": "La Luna sostiene la vostra intraprendenza: ottime intuizioni pratiche prima delle feste, ma evitate discussioni superflue in famiglia."
-      },
-      {
-        "sign": "Toro",
-        "text": "Domenica ideale per rallentare il ritmo e dedicarsi al relax domestico. Le questioni economiche troveranno presto una risposta rassicurante."
-      },
-      {
-        "sign": "Gemelli",
-        "text": "Contatti e comunicazioni brillanti vi vedono protagonisti. Ottimo momento per pianificare un piccolo viaggio o un progetto a due."
-      },
-      {
-        "sign": "Cancro",
-        "text": "Un po' di stanchezza arretrata richiede riposo. Circondatevi solo di persone fidate e rimandate gli impegni più gravosi."
-      },
-      {
-        "sign": "Leone",
-        "text": "Fascino e carisma in primo piano. Nei rapporti interpersonali saprete trovare le parole giuste per appianare una vecchia divergenza."
-      },
-      {
-        "sign": "Vergine",
-        "text": "Precisione e ordine mentale vi aiutano a chiudere incombenze aperte. In serata spazio ai sentimenti senza troppi calcoli."
-      },
-      {
-        "sign": "Bilancia",
-        "text": "Clima disteso e armonia nelle relazioni. È il momento ideale per curare la casa o concedervi una passeggiata culturale."
-      },
-      {
-        "sign": "Scorpione",
-        "text": "Intuizioni potenti e determinazione vi consentono di capire in anticipo le intenzioni di chi vi circonda. Ottime conferme affettive."
-      },
-      {
-        "sign": "Sagittario",
-        "text": "Il Sole nel segno amplifica la vostra energia positiva. Cogliete al volo un invito inatteso che porterà nuovi stimoli."
-      },
-      {
-        "sign": "Capricorno",
-        "text": "Domenica costruttiva: state preparando con rigore le prossime mosse professionali. Ricordatevi però di ritagliare tempo per il benessere personale."
-      },
-      {
-        "sign": "Acquario",
-        "text": "Desiderio di evasione e di novità. La vostra mente aperta attira conversazioni stimolanti e amicizie genuine."
-      },
-      {
-        "sign": "Pesci",
-        "text": "Sensibilità acuita e creatività al top. Un ascolto sincero nei confronti del partner rafforzerà l'intesa di coppia."
-      }
-    ]
-  },
-  "music": {
-    "currentLabel": "Top Singoli Streaming & Digital Download - Settimana 6 Dicembre 2026",
-    "currentTop10": [
-      "1. Vivian - Alex Fontana",
-      "2. Love is Blind - CODE KUNST feat. Jung Kook",
-      "3. Flower In A Hurricane - Justice, Tame Impala, SZA & King Gizzard & The Lizard Wizard",
-      "4. Eri solo da incontrare - Alfa",
-      "5. Cose molto piccole - Cesare Cremonini & Malika Ayane",
-      "6. Acqua Santa - Shiva",
-      "7. Ciao - Elisa",
-      "8. All I Want for Christmas Is You - Mariah Carey",
-      "9. Movin' To The Sun - HUGEL, Imael Angel & Ultra Naté",
-      "10. Nella borsa di Anna - Pinguini Tattici Nucleari"
-    ],
-    "decades": [
-      {
-        "year": "10 Anni Fa (2016)",
-        "songs": [
-          "1. One Dance - Drake feat. Wizkid & Kyla",
-          "2. Closer - The Chainsmokers feat. Halsey",
-          "3. Cheap Thrills - Sia feat. Sean Paul",
-          "4. Can't Stop the Feeling! - Justin Timberlake",
-          "5. Starboy - The Weeknd feat. Daft Punk"
-        ]
-      },
-      {
-        "year": "20 Anni Fa (2006)",
-        "songs": [
-          "1. Crazy - Gnarls Barkley",
-          "2. Hips Don't Lie - Shakira feat. Wyclef Jean",
-          "3. Maneater - Nelly Furtado",
-          "4. SexyBack - Justin Timberlake",
-          "5. Svegliarsi la mattina - Zero Assoluto"
-        ]
-      },
-      {
-        "year": "30 Anni Fa (1996)",
-        "songs": [
-          "1. Wannabe - Spice Girls",
-          "2. Killing Me Softly - Fugees",
-          "3. Children - Robert Miles",
-          "4. Più bella cosa - Eros Ramazzotti",
-          "5. Gangsta's Paradise - Coolio"
-        ]
-      }
-    ]
-  }
-};
-
-    const PAGE_NAMES = [
-      "1. Prima Pagina",
-      "2. Politica",
-      "3. Geopolitica",
-      "4. Cronaca Nera",
-      "5. Economia",
-      "6. Sport Risultati",
-      "7. Sport in TV",
-      "8. Eventi Milano",
-      "9. Eventi Calabria",
-      "10. Almanacco",
-      "11. Musica"
-    ];
-
-    let currentPage = 0;
-    let edition = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_EDITION;
-
-    function esc(str) {
-      if (!str) return "";
-      const div = document.createElement("div");
-      div.textContent = String(str);
-      return div.innerHTML;
-    }
-
-    function renderNewspaper(data) {
-      const container = document.getElementById("paperContainer");
-      const tabs = document.getElementById("pageTabs");
-      tabs.innerHTML = "";
-
-      PAGE_NAMES.forEach((name, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "tab" + (idx === currentPage ? " active" : "");
-        btn.textContent = name;
-        btn.onclick = () => goToPage(idx);
-        tabs.appendChild(btn);
-      });
-
-      const fp = data.frontPage;
-      const pol = data.politics;
-      const geo = data.geopolitics;
-      const cri = data.crime;
-      const eco = data.economy;
-      const spr = data.sportResults;
-      const spt = data.sportTv;
-      const evm = data.eventsMilan;
-      const evc = data.eventsCalabria;
-      const alm = data.almanac;
-      const mus = data.music;
-
-      container.innerHTML = `
-        <!-- PAGINA 1: PRIMA PAGINA -->
-        <section class="newspaper-page ${currentPage === 0 ? 'active' : ''}" data-page="0">
-          <div class="masthead">
-            <div class="masthead-meta">
-              <span>${esc(data.editionNumber)}</span>
-              <span>${esc(data.dateString)}</span>
-              <span>${esc(data.price)}</span>
-            </div>
-            <h1>CLARK TODAY</h1>
-            <div class="masthead-sub">Quotidiano Indipendente di Informazione, Analisi, Sport e Territorio</div>
-          </div>
-          <div class="page-body">
-            <div class="byline">${esc(fp.kicker)}</div>
-            <h2 class="headline-main">${esc(fp.headline)}</h2>
-            <p class="deck">${esc(fp.deck)}</p>
-            <div class="grid-2" style="margin-bottom:14px;">
-              <div class="article-text col-divider">
-                <p class="dropcap">${esc(fp.leadSummary)}</p>
-                <p style="font-family:'Inter',sans-serif;font-size:12px;color:var(--accent);font-weight:700;cursor:pointer;" onclick="goToPage(1)">→ Continua l'editoriale completo a Pagina 2</p>
-              </div>
-              <div>
-                ${fp.teasers.slice(0, 3).map(t => `
-                  <div class="teaser-card" style="margin-bottom:10px;" onclick="goToPage(${t.page - 1})">
-                    <div class="teaser-tag">Pag. ${t.page} • ${esc(t.section)}</div>
-                    <h4>${esc(t.title)}</h4>
-                    <p>${esc(t.text)}</p>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-            <div class="grid-3">
-              ${fp.teasers.slice(3).map(t => `
-                <div class="teaser-card" onclick="goToPage(${t.page - 1})">
-                  <div class="teaser-tag">Pag. ${t.page} • ${esc(t.section)}</div>
-                  <h4>${esc(t.title)}</h4>
-                  <p>${esc(t.text)}</p>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGINA 2: POLITICA -->
-        <section class="newspaper-page ${currentPage === 1 ? 'active' : ''}" data-page="1">
-          <div class="inner-header">
-            <span class="section-kicker">Politica Italiana</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 2</span>
-          </div>
-          <div class="page-body">
-            <h2 class="headline-main">${esc(pol.headline)}</h2>
-            <p class="deck">${esc(pol.deck)}</p>
-            <div class="grid-2">
-              <div class="article-text col-divider">
-                <div class="byline">L'Editoriale Politico</div>
-                ${pol.editorial.map((p, i) => `<p class="${i === 0 ? 'dropcap' : ''}">${esc(p)}</p>`).join("")}
-              </div>
-              <div>
-                <div class="byline">Le Posizioni degli Schieramenti</div>
-                ${pol.positions.map(pos => `
-                  <div class="box">
-                    <h4>${esc(pos.side)}</h4>
-                    <p style="margin:0;font-size:13.5px;line-height:1.45;">${esc(pos.stance)}</p>
-                  </div>
-                `).join("")}
-                <div class="box box-accent">
-                  <h4>Sintesi & Valutazione Oggettiva</h4>
-                  <p style="margin:0;font-size:13.5px;line-height:1.48;font-weight:600;">${esc(pol.objectiveVerdict)}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGINA 3: GEOPOLITICA -->
-        <section class="newspaper-page ${currentPage === 2 ? 'active' : ''}" data-page="2">
-          <div class="inner-header">
-            <span class="section-kicker">Geopolitica Internazionale</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 3</span>
-          </div>
-          <div class="page-body">
-            <h2 class="headline-main">${esc(geo.headline)}</h2>
-            <p class="deck">${esc(geo.deck)}</p>
-            <div class="grid-2">
-              <div class="article-text col-divider">
-                <div class="byline">Analisi Internazionale</div>
-                ${geo.editorial.map((p, i) => `<p class="${i === 0 ? 'dropcap' : ''}">${esc(p)}</p>`).join("")}
-              </div>
-              <div>
-                <div class="box">
-                  <h4>Radici Storiche del Dossier</h4>
-                  <p style="margin:0;font-size:13.5px;line-height:1.48;">${esc(geo.historicalContext)}</p>
-                </div>
-                <div class="box box-accent">
-                  <h4>Prospettive Future & Scenari</h4>
-                  <p style="margin:0;font-size:13.5px;line-height:1.48;">${esc(geo.futureOutlook)}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGINA 4: CRONACA NERA -->
-        <section class="newspaper-page ${currentPage === 3 ? 'active' : ''}" data-page="3">
-          <div class="inner-header">
-            <span class="section-kicker">Cronaca Nera & Giustizia</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 4</span>
-          </div>
-          <div class="page-body">
-            <h2 class="headline-main">${esc(cri.headline)}</h2>
-            <p class="deck">${esc(cri.deck)}</p>
-            <div class="grid-2">
-              <div class="article-text col-divider">
-                <div class="byline">Approfondimento Giudiziario</div>
-                ${cri.editorial.map((p, i) => `<p class="${i === 0 ? 'dropcap' : ''}">${esc(p)}</p>`).join("")}
-              </div>
-              <div>
-                <div class="box">
-                  <h4>Cronologia Storica dei Fatti</h4>
-                  <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.45;">
-                    ${cri.timeline.map(item => `<li style="margin-bottom:6px;">${esc(item)}</li>`).join("")}
-                  </ul>
-                </div>
-                <div class="box box-accent">
-                  <h4>Stato dell'Inchiesta e Prossimi Passi</h4>
-                  <p style="margin:0;font-size:13.5px;line-height:1.48;">${esc(cri.judicialStatus)}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGINA 5: ECONOMIA -->
-        <section class="newspaper-page ${currentPage === 4 ? 'active' : ''}" data-page="4">
-          <div class="inner-header">
-            <span class="section-kicker">Economia, Mercati & Asset</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 5</span>
-          </div>
-          <div class="page-body">
-            <h2 class="headline-main">${esc(eco.headline)}</h2>
-            <p class="deck">${esc(eco.deck)}</p>
-            <div class="grid-3" style="margin-bottom:12px;">
-              ${eco.metrics.map(m => `
-                <div class="box" style="margin:0;text-align:center;">
-                  <h4>${esc(m.label)}</h4>
-                  <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;">${esc(m.value)}</div>
-                  <div style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:var(--accent);">${esc(m.delta)}</div>
-                </div>
-              `).join("")}
-            </div>
-            <div class="grid-2">
-              <div class="article-text col-divider">
-                <div class="byline">Evoluzione e Catalizzatori dell'Asset</div>
-                ${eco.editorial.slice(0, 2).map((p, i) => `<p class="${i === 0 ? 'dropcap' : ''}">${esc(p)}</p>`).join("")}
-              </div>
-              <div class="article-text">
-                ${eco.editorial.slice(2).map(p => `<p>${esc(p)}</p>`).join("")}
-                <div class="box box-accent" style="margin-top:10px;">
-                  <h4>Tesi di Investimento</h4>
-                  <p style="margin:0;font-size:13.5px;line-height:1.45;text-align:left;">${esc(eco.investmentThesis)}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGINA 6: SPORT RISULTATI -->
-        <section class="newspaper-page ${currentPage === 5 ? 'active' : ''}" data-page="5">
-          <div class="inner-header">
-            <span class="section-kicker">Sport • Risultati & Classifiche</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 6</span>
-          </div>
-          <div class="page-body">
-            <h3 class="headline-sub">${esc(spr.dateRef)}</h3>
-            <p class="deck">Tutti i verdetti delle principali discipline nazionali e internazionali.</p>
-            <div>
-              ${spr.disciplines.map(d => `
-                <div class="sport-block">
-                  <strong class="disc">${esc(d.name)}:</strong> ${esc(d.detail)}
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGINA 7: SPORT IN TV -->
-        <section class="newspaper-page ${currentPage === 6 ? 'active' : ''}" data-page="6">
-          <div class="inner-header">
-            <span class="section-kicker">Sport in TV & Streaming</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 7</span>
-          </div>
-          <div class="page-body">
-            <h3 class="headline-sub">Guida TV agli Eventi Sportivi di Oggi</h3>
-            <p class="deck">${esc(spt.sourceNote)}</p>
-            <table class="news-table">
-              <thead>
-                <tr>
-                  <th style="width:55px;">Ora</th>
-                  <th style="width:130px;">Disciplina</th>
-                  <th>Evento</th>
-                  <th style="width:165px;">TV / Piattaforma</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${spt.events.map(ev => `
-                  <tr>
-                    <td><strong>${esc(ev.time)}</strong></td>
-                    <td>${esc(ev.sport)}</td>
-                    <td>${esc(ev.event)}</td>
-                    <td style="color:var(--accent);font-weight:600;">${esc(ev.channel)}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- PAGINA 8: EVENTI MILANO -->
-        <section class="newspaper-page ${currentPage === 7 ? 'active' : ''}" data-page="7">
-          <div class="inner-header">
-            <span class="section-kicker">Agenda Milano & Hinterland</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 8</span>
-          </div>
-          <div class="page-body">
-            <h3 class="headline-sub">${esc(evm.area)}</h3>
-            <p class="deck">Fiere, mostre gratuite, concerti, mercatini e iniziative tra capoluogo e area metropolitana.</p>
-            <div>
-              ${evm.items.map(item => `
-                <div class="event-item">
-                  <div><span class="event-badge">${esc(item.type)}</span><strong>${esc(item.title)}</strong></div>
-                  <div style="color:var(--ink-soft);margin-top:2px;">${esc(item.detail)}</div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGINA 9: EVENTI CALABRIA -->
-        <section class="newspaper-page ${currentPage === 8 ? 'active' : ''}" data-page="8">
-          <div class="inner-header">
-            <span class="section-kicker">Agenda Calabria</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 9</span>
-          </div>
-          <div class="page-body">
-            <h3 class="headline-sub">${esc(evc.area)}</h3>
-            <p class="deck">Spettacoli teatrali, luminarie natalizie, sagre ed eventi culturali nelle cinque province calabresi.</p>
-            <div>
-              ${evc.items.map(item => `
-                <div class="event-item">
-                  <div><span class="event-badge">${esc(item.type)}</span><strong>${esc(item.title)}</strong></div>
-                  <div style="color:var(--ink-soft);margin-top:2px;">${esc(item.detail)}</div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGINA 10: OROSCOPO, METEO E SANTO -->
-        <section class="newspaper-page ${currentPage === 9 ? 'active' : ''}" data-page="9">
-          <div class="inner-header">
-            <span class="section-kicker">Almanacco, Meteo & Oroscopo</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 10</span>
-          </div>
-          <div class="page-body">
-            <div class="grid-2" style="margin-bottom:10px;">
-              <div class="box box-accent" style="margin:0;">
-                <h4>Santo del Giorno • ${esc(alm.saint.name)}</h4>
-                <p style="margin:0;font-size:12.5px;line-height:1.4;">${esc(alm.saint.description)}</p>
-              </div>
-              <div class="box" style="margin:0;">
-                <h4>Meteo Focus: Lombardia & Calabria</h4>
-                <p style="margin:0 0 4px 0;font-size:12px;line-height:1.35;">${esc(alm.weather.lombardy)}</p>
-                <p style="margin:0;font-size:12px;line-height:1.35;">${esc(alm.weather.calabria)}</p>
-              </div>
-            </div>
-            <div class="byline">Oroscopo del Giorno — Tutti i 12 Segni</div>
-            <div class="horoscope-grid">
-              ${alm.horoscope.map(h => `
-                <div class="sign-card">
-                  <strong>${esc(h.sign)}:</strong> ${esc(h.text)}
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        </section>
-
-        <!-- PAGINA 11: MUSICA E CLASSIFICHE -->
-        <section class="newspaper-page ${currentPage === 10 ? 'active' : ''}" data-page="10">
-          <div class="inner-header">
-            <span class="section-kicker">Musica & Classifiche Storiche</span>
-            <span class="paper-mini-title">CLARK TODAY — ${esc(data.dateString)}</span>
-            <span class="page-num">Pagina 11</span>
-          </div>
-          <div class="page-body">
-            <div class="grid-2">
-              <div class="box box-accent" style="margin:0;">
-                <h4>${esc(mus.currentLabel)}</h4>
-                <ol class="chart-list" style="list-style:none;padding-left:0;">
-                  ${mus.currentTop10.map(s => `<li><strong>${esc(s)}</strong></li>`).join("")}
-                </ol>
-              </div>
-              <div>
-                ${mus.decades.map(dec => `
-                  <div class="box" style="margin-bottom:8px;padding:8px 10px;">
-                    <h4>${esc(dec.year)}</h4>
-                    <ol class="chart-list" style="list-style:none;padding-left:0;font-size:11.5px;">
-                      ${dec.songs.map(s => `<li>${esc(s)}</li>`).join("")}
-                    </ol>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          </div>
-        </section>
-      `;
-
-      updateNavState();
-      autoFitActivePage();
-    }
-
-    function autoFitActivePage() {
-      if (window.innerWidth < 768) return;
-      const activePage = document.querySelector(".newspaper-page.active");
-      if (!activePage) return;
-      const body = activePage.querySelector(".page-body");
-      if (!body) return;
-
-      let scale = 1.0;
-      body.style.fontSize = "";
-      while (body.scrollHeight > body.clientHeight && scale > 0.72) {
-        scale -= 0.03;
-        body.style.fontSize = (scale * 100).toFixed(0) + "%";
-      }
-    }
-
-    function goToPage(index) {
-      if (index < 0 || index >= PAGE_NAMES.length) return;
-      currentPage = index;
-      renderNewspaper(edition);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function changePage(delta) {
-      goToPage(currentPage + delta);
-    }
-
-    function updateNavState() {
-      document.getElementById("pageIndicator").textContent = `Pagina ${currentPage + 1} di ${PAGE_NAMES.length}`;
-      document.getElementById("prevBtn").disabled = currentPage === 0;
-      document.getElementById("nextBtn").disabled = currentPage === PAGE_NAMES.length - 1;
-    }
-
-    // Swipe touch su smartphone
-    let touchStartX = 0;
-    document.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-    document.addEventListener("touchend", e => {
-      const diff = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(diff) > 65) {
-        if (diff < 0 && currentPage < PAGE_NAMES.length - 1) changePage(1);
-        if (diff > 0 && currentPage > 0) changePage(-1);
-      }
-    }, { passive: true });
-
-    function openModal() {
-      document.getElementById("apiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
-      const todayFormatted = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-      document.getElementById("dateInput").value = todayFormatted.charAt(0).toUpperCase() + todayFormatted.slice(1);
-      document.getElementById("aiStatus").textContent = "";
-      document.getElementById("aiModal").classList.add("open");
-    }
-
-    function closeModal() {
-      document.getElementById("aiModal").classList.remove("open");
-    }
-
-    async function generateLiveEdition() {
-      const apiKey = document.getElementById("apiKeyInput").value.trim();
-      const targetDate = document.getElementById("dateInput").value.trim() || "Oggi";
-      const extraFocus = document.getElementById("focusInput").value.trim();
-      const statusEl = document.getElementById("aiStatus");
-      const btn = document.getElementById("generateBtn");
-
-      if (!apiKey) {
-        statusEl.textContent = "Inserisci una Gemini API Key valida.";
-        return;
-      }
-
-      localStorage.setItem(API_KEY_STORAGE, apiKey);
-      btn.disabled = true;
-      statusEl.textContent = "Ricerca notizie live su Google Search e impaginazione di Clark Today...";
-
-      const prompt = `Sei il direttore del quotidiano italiano "Clark Today". Usa Google Search per recuperare ESCLUSIVAMENTE fatti, risultati sportivi, programmi TV (Simonesalvador.it), eventi a Milano/hinterland e in Calabria, meteo e classifiche musicali FIMI reali e aggiornati alla data: ${targetDate}. ${extraFocus ? "Focus aggiuntivo richiesto: " + extraFocus : ""}
-Restituisci SOLO un oggetto JSON valido (senza markdown \`\`\`json) con questa esatta struttura:
-{
-  "dateString": "${targetDate}",
-  "editionNumber": "Edizione Live",
-  "price": "Edizione Digitale Quotidiana",
-  "frontPage": { "kicker": "...", "headline": "...", "deck": "...", "leadSummary": "...", "teasers": [{"page":2,"section":"...","title":"...","text":"..."}] },
-  "politics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "positions": [{"side":"...","stance":"..."}], "objectiveVerdict": "..." },
-  "geopolitics": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "historicalContext": "...", "futureOutlook": "..." },
-  "crime": { "headline": "...", "deck": "...", "editorial": ["...","...","..."], "timeline": ["...","...","..."], "judicialStatus": "..." },
-  "economy": { "headline": "...", "deck": "...", "metrics": [{"label":"...","value":"...","delta":"..."}], "editorial": ["...","...","..."], "investmentThesis": "..." },
-  "sportResults": { "dateRef": "...", "disciplines": [{"name":"...","detail":"..."}] },
-  "sportTv": { "sourceNote": "...", "events": [{"time":"...","sport":"...","event":"...","channel":"..."}] },
-  "eventsMilan": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },
-  "eventsCalabria": { "area": "...", "items": [{"type":"...","title":"...","detail":"..."}] },
-  "almanac": { "saint": {"name":"...","description":"..."}, "weather": {"lombardy":"...","calabria":"..."}, "horoscope": [{"sign":"...","text":"..."}] },
-  "music": { "currentLabel": "...", "currentTop10": ["1. ..."], "decades": [{"year":"10 Anni Fa","songs":["1. ..."]},{"year":"20 Anni Fa","songs":["1. ..."]},{"year":"30 Anni Fa","songs":["1. ..."]}] }
-}`;
-
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }]
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || "Errore API Gemini");
-
-        const rawText = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) throw new Error("Risposta non valida dal modello.");
-
-        const parsed = JSON.parse(jsonMatch[0]);
-        edition = parsed;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(edition));
-        renderNewspaper(edition);
-        closeModal();
-      } catch (err) {
-        statusEl.textContent = "Errore: " + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    window.addEventListener("resize", autoFitActivePage);
-    renderNewspaper(edition);
-  </script>
-</body>
-</html>
+        "label": "Ore st
