@@ -19,7 +19,7 @@ function cleanText(s = "") {
     .trim();
 }
 
-function parseRssEntries(xmlText, limit = 12) {
+function parseRssEntries(xmlText, limit = 10) {
   const items = [];
   const blocks =
     xmlText.match(/<item[\s\S]*?<\/item>/gi) ||
@@ -37,7 +37,7 @@ function parseRssEntries(xmlText, limit = 12) {
     const l = b.match(/<link[\s\S]*?>([\s\S]*?)<\/link>/i);
 
     const title = cleanText(t?.[1] || "");
-    const desc = cleanText(d?.[1] || "").slice(0, 220);
+    const desc = cleanText(d?.[1] || "").slice(0, 160);
     const pubDate = cleanText(p?.[1] || "");
     const link = cleanText(l?.[1] || "");
     if (title) items.push({ title, desc, pubDate, link });
@@ -45,7 +45,7 @@ function parseRssEntries(xmlText, limit = 12) {
   return items;
 }
 
-async function fetchSafe(label, url, timeoutMs = 8000) {
+async function fetchSafe(label, url, timeoutMs = 7000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -106,19 +106,19 @@ function extractTvScheduleLines(html) {
 
   for (const blk of blocks) {
     const line = cleanText(blk);
-    if (line.length < 10 || line.length > 240) continue;
+    if (line.length < 10 || line.length > 210) continue;
     if (/\b([01]?\d|2[0-3])[:.][0-5]\d\b/.test(line)) {
       lines.push(line);
     }
   }
 
-  const uniq = [...new Set(lines)].slice(0, 140);
-  if (uniq.length >= 6) return uniq.join("\n");
+  const uniq = [...new Set(lines)].slice(0, 65);
+  if (uniq.length >= 5) return uniq.join("\n").slice(0, 2600);
 
   const txt = cleanText(withoutScripts);
-  const timeMatches = txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{6,200}/g) || [];
-  const uniqFallback = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 120);
-  return uniqFallback.length >= 6 ? uniqFallback.join("\n") : txt.slice(0, 5000);
+  const timeMatches = txt.match(/(?:^|\s)([01]?\d|2[0-3])[:.][0-5]\d\b[^0-9]{6,170}/g) || [];
+  const uniqFallback = [...new Set(timeMatches.map((x) => x.trim()))].slice(0, 60);
+  return uniqFallback.length >= 5 ? uniqFallback.join("\n").slice(0, 2600) : txt.slice(0, 2200);
 }
 
 async function getSportTvSources() {
@@ -126,13 +126,13 @@ async function getSportTvSources() {
     { label: "Simone Salvador TV Oggi", url: "https://simonesalvador.it/sport-in-tv-oggi" },
     { label: "OA Sport Tag TV", url: "https://www.oasport.it/tag/sport-in-tv-oggi/" },
     { label: "GuidaTV Sport Oggi", url: "https://guidatv.quotidiano.net/sport/oggi/" },
-    { label: "Virgilio Sport", url: "https://www.virgilio.it/sport/" },
-    { label: "Simone Salvador Home", url: "https://www.simonesalvador.it/" }
+    { label: "Virgilio Sport", url: "https://www.virgilio.it/sport/" }
   ];
 
   const out = [];
   for (const c of candidates) {
-    const html = await fetchSafe(c.label, c.url, 8000);
+    if (out.length >= 3) break;
+    const html = await fetchSafe(c.label, c.url, 7000);
     if (html) {
       const extracted = extractTvScheduleLines(html);
       if (extracted.length > 100) {
@@ -144,13 +144,13 @@ async function getSportTvSources() {
   return out.length > 0 ? out.join("\n\n") : "Palinsesto TV sportivo non disponibile.";
 }
 
-function getTableLines(html, maxItems = 40) {
+function getTableLines(html, maxItems = 25) {
   const rows = html.match(/<tr[\s\S]*?<\/tr>/gi) || [];
   const cleanRows = rows
     .map((r) => cleanText(r))
-    .filter((t) => t.length > 8 && t.length < 200)
+    .filter((t) => t.length > 8 && t.length < 160)
     .slice(0, maxItems);
-  return cleanRows.length >= 4 ? cleanRows.join("\n") : cleanText(html).slice(0, 2200);
+  return cleanRows.length >= 4 ? cleanRows.join("\n").slice(0, 1400) : cleanText(html).slice(0, 1200);
 }
 
 async function getMusicSources() {
@@ -163,7 +163,7 @@ async function getMusicSources() {
   for (const s of srcs) {
     const raw = await fetchSafe(s.name, s.url);
     if (raw) {
-      const snip = getTableLines(raw, 40);
+      const snip = getTableLines(raw, 25);
       if (snip.length > 80) {
         console.log("[" + s.name + "] OK");
         parts.push("[" + s.name + "]\n" + snip);
@@ -223,7 +223,7 @@ async function collectSources() {
         "https://www.ansa.it/sito/notizie/politica/politica_rss.xml",
         "https://www.ilfattoquotidiano.it/feed/"
       ],
-      8
+      6
     ),
     getRss(
       "Geopolitica",
@@ -231,7 +231,7 @@ async function collectSources() {
         "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml",
         "https://xml2.corriereobjects.it/rss/esteri.xml"
       ],
-      8
+      6
     ),
     getRss(
       "Cronaca",
@@ -239,7 +239,7 @@ async function collectSources() {
         "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml",
         "https://www.rainews.it/rss/togg"
       ],
-      8
+      6
     ),
     getRss(
       "Economia e Mercati",
@@ -247,7 +247,7 @@ async function collectSources() {
         "https://www.ansa.it/sito/notizie/economia/economia_rss.xml",
         "https://xml2.corriereobjects.it/rss/economia.xml"
       ],
-      8
+      6
     ),
     getRss(
       "Risultati Sport",
@@ -255,7 +255,7 @@ async function collectSources() {
         "https://www.oasport.it/feed/",
         "https://www.ansa.it/sito/notizie/sport/sport_rss.xml"
       ],
-      18
+      14
     ),
     getSportTvSources(),
     getRss(
@@ -265,7 +265,7 @@ async function collectSources() {
         "https://www.lacnews24.it/feed/",
         "https://www.strill.it/feed/"
       ],
-      10
+      8
     ),
     getRss(
       "Sud-Ovest Milanese",
@@ -273,7 +273,7 @@ async function collectSources() {
         "https://giornaledeinavigli.it/feed/",
         "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml"
       ],
-      10
+      8
     ),
     getRss(
       "Cinema e Serie TV",
@@ -282,7 +282,7 @@ async function collectSources() {
         "https://www.badtaste.it/feed/",
         "https://www.everyeye.it/serie-tv/rss/"
       ],
-      10
+      8
     ),
     getMusicSources(),
     getWeatherMultiDay()
@@ -314,13 +314,16 @@ async function callGemini(models, prompt, apiKey, retries = 2) {
 
     for (let i = 1; i <= retries; i++) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 120000);
+      const timeoutId = setTimeout(() => controller.abort(), 180000);
 
       try {
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          }),
           signal: controller.signal
         });
         clearTimeout(timeoutId);
@@ -346,16 +349,9 @@ async function callGemini(models, prompt, apiKey, retries = 2) {
       } catch (err) {
         clearTimeout(timeoutId);
         lastErr = err;
+        const reason = err.name === "AbortError" ? "timeout 180s" : (err.cause?.code || err.message);
         const wait = i * 15000;
-        console.warn(
-          "[" +
-            model +
-            "] Errore/timeout rete (" +
-            (err.cause?.code || err.message) +
-            "). Attesa " +
-            wait / 1000 +
-            "s..."
-        );
+        console.warn("[" + model + "] " + reason + ". Attesa " + wait / 1000 + "s...");
         await sleep(wait);
       }
     }
@@ -370,10 +366,10 @@ function makePrompt(dateString, sourcesContext) {
     '  "editionNumber": "Edizione 19 Pagine",',
     '  "price": "Edizione Digitale Quotidiana",',
     '  "frontPage": { "kicker": "...", "headline": "...", "deck": "...", "leadSummary": "...", "headlinesIndex": [{"page":2,"section":"...","title":"...","summary":"..."}] },',
-    '  "politics": { "page2Articles": [{"title":"...","deck":"...","body":["...","..."]}], "page3Articles": [{"title":"...","deck":"...","body":["...","..."]}], "partiesAnalysis": [{"partyOrSide":"...","analysis":"..."}], "pollsOverview": "..." },',
+    '  "politics": { "page2Articles": [{"title":"...","deck":"...","body":["..."]}], "page3Articles": [{"title":"...","deck":"...","body":["..."]}], "partiesAnalysis": [{"partyOrSide":"...","analysis":"..."}], "pollsOverview": "..." },',
     '  "geopolitics": { "page4Articles": [{"title":"...","deck":"...","causes":"...","currentEvents":"...","outlook":"..."}], "page5Articles": [{"title":"...","deck":"...","causes":"...","currentEvents":"...","outlook":"..."}] },',
-    '  "crime": { "page6Articles": [{"title":"...","deck":"...","body":["...","..."],"investigationStatus":"..."}], "page7Articles": [{"title":"...","deck":"...","body":["...","..."],"investigationStatus":"..."}] },',
-    '  "finance": { "assetsOverview": [{"category":"Borse | ETF | Valute | Cripto | Materie Prime | Investimenti","status":"...","delta":"...","note":"..."}], "page8Analysis": ["...","..."], "page9Analysis": ["...","..."], "spotlightAsset": {"name":"...","whyPerformant":"...","keyRisks":"..."} },',
+    '  "crime": { "page6Articles": [{"title":"...","deck":"...","body":["..."],"investigationStatus":"..."}], "page7Articles": [{"title":"...","deck":"...","body":["..."],"investigationStatus":"..."}] },',
+    '  "finance": { "assetsOverview": [{"category":"Borse | ETF | Valute | Cripto | Materie Prime | Investimenti","status":"...","delta":"...","note":"..."}], "page8Analysis": ["..."], "page9Analysis": ["..."], "spotlightAsset": {"name":"...","whyPerformant":"...","keyRisks":"..."} },',
     '  "sports": { "yesterdayDateRef": "...", "yesterdayResultsTable": [{"sport":"...","eventMatch":"...","result":"...","status":"Finale"}], "tvDateRef": "...", "tvScheduleTable": [{"time":"...","sport":"...","event":"...","channel":"..."}] },',
     '  "calabria": { "page12News": [{"title":"...","detail":"..."}], "page13Events": [{"title":"...","kind":"Gratuito | A pagamento","whenWhere":"...","detail":"..."}] },',
     '  "milanSouthWest": { "page14SouthWestNews": [{"title":"...","detail":"..."}], "page15Events": [{"area":"Sud-Ovest / Milano / Hinterland","title":"...","kind":"Gratuito | A pagamento","whenWhere":"...","detail":"..."}] },',
@@ -384,22 +380,22 @@ function makePrompt(dateString, sourcesContext) {
   ].join("\n");
 
   return [
-    'Sei il direttore di "Clark Today". Prepara l\'edizione completa a 19 pagine aggiornata a: ' + dateString + ".",
-    "Usa esclusivamente i fatti e le fonti fornite qui sotto, senza inventare dati non presenti; indica 'Da verificare' quando manca un dettaglio.",
-    "- Pagina 1 (frontPage): prima pagina classica con titolo principale e indice dei principali titoli delle pagine interne (headlinesIndex).",
-    "- Pagine 2-3 (politics): temi politici italiani, analisi degli schieramenti (partiesAnalysis) e quadro sondaggi (pollsOverview).",
-    "- Pagine 4-5 (geopolitics): eventi internazionali con analisi esplicita di cause, eventi correnti e prospettive future.",
-    "- Pagine 6-7 (crime): cronaca italiana con racconto dei casi e stato delle inchieste.",
-    "- Pagine 8-9 (finance): borse, ETF, valute, criptovalute, materie prime, investimenti e approfondimento sull'asset più performante in prospettiva (spotlightAsset).",
-    "- Pagine 10-11 (sports): risultati del giorno prima in forma tabellare in stile Diretta.it (yesterdayResultsTable) e programma TV sportivo di oggi in stile Simone Salvador (tvScheduleTable, orario, disciplina, evento, canale/piattaforma).",
-    "- Pagine 12-13 (calabria): notizie della Calabria e eventi (feste, concerti, opere teatrali...) gratuiti o a pagamento.",
-    "- Pagine 14-15 (milanSouthWest): notizie del Sud-Ovest milanese (Il Giornale dei Navigli) e eventi gratuiti o a pagamento a Milano e hinterland.",
-    "- Pagine 16-17 (screen): serie TV e film in uscita oggi e nei prossimi giorni su streaming e cinema, con giudizio delle recensioni.",
-    "- Pagina 18 (music): top 20 brani italiani del momento (solo singoli) e classifiche dei brani più ascoltati 10, 20 e 30 anni fa.",
-    "- Pagina 19 (almanac): oroscopo del giorno con punteggio (es. 8/10), meteo di oggi e dei giorni futuri, e santo del giorno.",
+    'Sei il direttore di "Clark Today". Prepara l\'edizione a 19 pagine aggiornata a: ' + dateString + ".",
+    "Sii sintetico, chiaro e puntuale in ogni campo per mantenere una generazione rapida e completa.",
+    "Usa i fatti delle fonti fornite qui sotto senza inventare dettagli assenti ('Da verificare' se mancano).",
+    "- Pagina 1 (frontPage): prima pagina classica e indice dei principali titoli interni.",
+    "- Pagine 2-3 (politics): temi politici italiani, analisi schieramenti e sintesi sondaggi.",
+    "- Pagine 4-5 (geopolitics): eventi internazionali con cause, eventi correnti e prospettive future.",
+    "- Pagine 6-7 (crime): cronaca italiana e stato delle inchieste.",
+    "- Pagine 8-9 (finance): borse, ETF, valute, criptovalute, materie prime, investimenti e asset con migliori prospettive (spotlightAsset).",
+    "- Pagine 10-11 (sports): risultati giorno prima in tabella stile Diretta.it e programma TV sportivo oggi in tabella stile Simone Salvador.",
+    "- Pagine 12-13 (calabria): notizie Calabria ed eventi (feste, concerti, teatro...) gratuiti o a pagamento.",
+    "- Pagine 14-15 (milanSouthWest): notizie Sud-Ovest milanese ed eventi gratuiti o a pagamento a Milano e hinterland.",
+    "- Pagine 16-17 (screen): serie TV e film in uscita oggi e prossimi giorni su streaming e cinema con giudizio recensioni.",
+    "- Pagina 18 (music): top 20 brani italiani attuali (solo singoli) e classifiche 10, 20 e 30 anni fa.",
+    "- Pagina 19 (almanac): oroscopo con punteggio (es. 8/10), meteo oggi e giorni futuri, santo del giorno.",
     "",
-    "Restituisci SOLO JSON valido (senza ```json) con questa struttura:",
-    "",
+    "Restituisci SOLO JSON valido con questa struttura:",
     schema,
     "",
     "FONTI RACCOLTE:",
@@ -465,3 +461,4 @@ run().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+    
